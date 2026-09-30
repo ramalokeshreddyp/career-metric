@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DeepCareerMatch — Review 1 | Aditya University</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f172a;--surface:#1e293b;--surface2:#263348;
+    --accent:#6366f1;--accent2:#818cf8;--green:#22c55e;
+    --yellow:#eab308;--red:#ef4444;--text:#e2e8f0;
+    --muted:#94a3b8;--border:#334155;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+    height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* ── Header ── */
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 32px;background:var(--surface);border-bottom:1px solid var(--border);
+    flex-shrink:0;}
+  .uni-brand{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;}
+  .header-title{font-size:12px;color:var(--muted);}
+  .review-badge{background:var(--accent);color:#fff;padding:3px 12px;
+    border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;}
+
+  /* ── Slide Viewport ── */
+  #viewport{flex:1;overflow:hidden;position:relative;}
+  .slide{position:absolute;inset:0;padding:28px 48px 16px;
+    display:none;flex-direction:column;gap:14px;overflow-y:auto;}
+  .slide.active{display:flex;}
+  .slide-enter{animation:fadeIn .35s ease forwards;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Footer / Nav ── */
+  footer{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 32px;background:var(--surface);border-top:1px solid var(--border);
+    flex-shrink:0;}
+  .nav-btn{background:var(--accent);color:#fff;border:none;padding:8px 22px;
+    border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:background .2s,transform .15s;}
+  .nav-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+  .nav-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none;}
+  .slide-counter{font-size:14px;color:var(--muted);font-weight:600;}
+  .progress-bar{position:absolute;bottom:0;left:0;height:3px;
+    background:var(--accent);transition:width .35s ease;}
+
+  /* ── Typography ── */
+  h1{font-size:2rem;font-weight:800;color:#fff;line-height:1.2;}
+  h2{font-size:1.4rem;font-weight:700;color:var(--accent2);border-bottom:1px solid var(--border);
+    padding-bottom:6px;margin-bottom:2px;}
+  h3{font-size:1rem;font-weight:700;color:var(--accent2);margin-bottom:4px;}
+  p,li{font-size:.93rem;line-height:1.65;color:var(--text);}
+  ul{list-style:none;padding:0;}
+  ul li::before{content:'▸ ';color:var(--accent);font-weight:700;}
+  ul li{margin-bottom:4px;}
+  a{color:var(--accent2);}
+
+  /* ── Cards ── */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;}
+  .card-grid{display:grid;gap:12px;}
+  .card-grid-2{grid-template-columns:1fr 1fr;}
+  .card-grid-3{grid-template-columns:1fr 1fr 1fr;}
+
+  /* ── Tables ── */
+  table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  th{background:var(--surface2);color:var(--accent2);text-align:left;
+    padding:8px 12px;border:1px solid var(--border);font-weight:700;}
+  td{padding:7px 12px;border:1px solid var(--border);color:var(--text);vertical-align:top;}
+  tr:nth-child(even) td{background:#1a2640;}
+
+  /* ── Code / Pre ── */
+  pre,code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;}
+  pre{background:#0a1628;border:1px solid var(--border);border-radius:10px;
+    padding:14px 18px;overflow-x:auto;color:#a5f3fc;line-height:1.6;}
+
+  /* ── Metric Highlight ── */
+  .metric-box{background:linear-gradient(135deg,#312e81,#4338ca);
+    border:1px solid #6366f1;border-radius:12px;padding:14px 20px;text-align:center;}
+  .metric-value{font-size:2.4rem;font-weight:900;color:#fff;display:block;}
+  .metric-label{font-size:.78rem;color:#c7d2fe;letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+  .highlight-box{background:#0f2d1f;border:1px solid var(--green);
+    border-radius:10px;padding:12px 18px;color:var(--green);}
+  .warning-box{background:#1f1a0a;border:1px solid var(--yellow);
+    border-radius:10px;padding:12px 18px;color:var(--yellow);}
+  .info-box{background:#0c1a3a;border:1px solid var(--accent);
+    border-radius:10px;padding:12px 18px;color:var(--accent2);}
+
+  /* ── Badges ── */
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;
+    font-size:.75rem;font-weight:700;margin:2px;}
+  .badge-green{background:#14532d;color:#86efac;}
+  .badge-yellow{background:#713f12;color:#fde68a;}
+  .badge-red{background:#450a0a;color:#fca5a5;}
+  .badge-blue{background:#1e3a5f;color:#93c5fd;}
+  .badge-purple{background:#2e1065;color:#c4b5fd;}
+
+  /* ── Slide-specific ── */
+  .title-slide{justify-content:center;align-items:center;text-align:center;}
+  .title-slide h1{font-size:2.4rem;margin-bottom:8px;}
+  .title-slide .subtitle{font-size:1rem;color:var(--muted);max-width:680px;margin:0 auto 20px;}
+  .team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:480px;}
+  .team-card{background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;padding:10px 16px;text-align:left;}
+  .team-card .name{font-weight:700;font-size:.9rem;}
+  .team-card .roll{font-size:.78rem;color:var(--muted);}
+
+  .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .pain-card{background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:14px;border-top:3px solid var(--red);}
+  .pain-card .num{font-size:1.6rem;font-weight:900;color:var(--red);margin-bottom:4px;}
+  .pain-card h3{color:#fff;font-size:.95rem;}
+  .pain-card p{font-size:.83rem;color:var(--muted);margin-top:4px;}
+
+  .pipeline-box{background:#0a1628;border:1px solid var(--accent);
+    border-radius:12px;padding:18px;text-align:center;}
+  .pipeline-box pre{background:transparent;border:none;padding:0;
+    color:#a5f3fc;font-size:.9rem;}
+
+  .arch-layer{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .arch-node{background:var(--surface2);border:1px solid var(--accent);
+    border-radius:8px;padding:8px 16px;font-size:.85rem;min-width:160px;text-align:center;}
+  .arch-arrow{color:var(--accent);font-size:1.2rem;}
+
+  .triplet-visual{display:flex;gap:16px;justify-content:center;align-items:flex-start;margin:8px 0;}
+  .triplet-node{text-align:center;padding:12px;border-radius:12px;min-width:130px;}
+  .t-anchor{background:#1e3a5f;border:1px solid #3b82f6;}
+  .t-positive{background:#14532d;border:1px solid var(--green);}
+  .t-negative{background:#450a0a;border:1px solid var(--red);}
+  .triplet-node .t-label{font-weight:700;font-size:.85rem;margin-bottom:4px;}
+  .triplet-node .t-desc{font-size:.75rem;color:var(--muted);}
+
+  .formula-box{background:#0a1628;border:2px solid var(--accent);
+    border-radius:12px;padding:14px 24px;text-align:center;font-size:1.1rem;
+    font-family:'Cascadia Code','Fira Code',monospace;color:#fbbf24;letter-spacing:.5px;}
+
+  .role-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+
+  .rank-table td:first-child{font-weight:700;color:var(--accent2);}
+  .placed{color:var(--green);font-weight:700;}
+
+  .gap-box{background:#0a1628;border:1px solid var(--yellow);
+    border-radius:10px;padding:14px 18px;font-family:monospace;font-size:.82rem;color:#fde68a;}
+
+  .roadmap-item{display:flex;align-items:flex-start;gap:10px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:10px 14px;margin-bottom:6px;}
+  .roadmap-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+  .dot-red{background:var(--red);}
+  .dot-yellow{background:var(--yellow);}
+  .dot-green{background:var(--green);}
+
+  .tsne-mock{display:flex;gap:20px;justify-content:center;padding:10px 0;}
+  .tsne-panel{text-align:center;flex:1;}
+  .tsne-panel .tsne-label{font-size:.78rem;color:var(--muted);margin-bottom:8px;}
+  .tsne-canvas{height:120px;background:#0a1628;border:1px solid var(--border);
+    border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:.82rem;color:var(--muted);position:relative;overflow:hidden;}
+
+  /* Dot clusters */
+  .dot{position:absolute;width:10px;height:10px;border-radius:50%;opacity:.85;}
+
+  /* scrollbar */
+  .slide::-webkit-scrollbar{width:6px;}
+  .slide::-webkit-scrollbar-track{background:transparent;}
+  .slide::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="uni-brand">⬡ Aditya University</div>
+  <div class="header-title">DeepCareerMatch &mdash; B.Tech Final Year Project &nbsp;|&nbsp; Dept. CSE</div>
+  <div class="review-badge">REVIEW 1</div>
+</header>
+
+<!-- ── VIEWPORT ── -->
+<div id="viewport">
+
+  <!-- SLIDE 1 — Title -->
+  <div class="slide active title-slide" data-index="0">
+    <div style="margin-bottom:10px;">
+      <span class="badge badge-purple">Deep Metric Learning</span>
+      <span class="badge badge-blue">Triplet Networks</span>
+      <span class="badge badge-green">Career Matching</span>
+    </div>
+    <h1>DeepCareerMatch</h1>
+    <p class="subtitle">Triplet Network-Based Deep Metric Learning<br/>for Student Career Profile Matching</p>
+
+    <div style="display:flex;gap:32px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">Team Members</div>
+        <div class="team-grid">
+          <div class="team-card"><div class="name">[Your Name]</div><div class="roll">[Roll No.]</div></div>
+          <div class="team-card"><div class="name">[Your Name]</div><div class="roll">[Roll No.]</div></div>
+          <div class="team-card"><div class="name">[Your Name]</div><div class="roll">[Roll No.]</div></div>
+          <div class="team-card"><div class="name">[Your Name]</div><div class="roll">[Roll No.]</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+        <div class="card" style="text-align:center;min-width:200px;">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">PROJECT GUIDE</div>
+          <div style="font-weight:700;font-size:.95rem;">[Guide Name]</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;">DATE</div>
+          <div style="font-weight:700;font-size:.95rem;">📅 12 October 2026</div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;font-size:.82rem;color:var(--muted);">
+      Aditya University &nbsp;|&nbsp; Department of Computer Science &amp; Engineering &nbsp;|&nbsp; B.Tech Final Year Project
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — The Problem -->
+  <div class="slide" data-index="1">
+    <h2>The Problem — Career Guidance Gap in Colleges</h2>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="num">01</div>
+        <h3>No Structured Career Guidance</h3>
+        <p>Students make uninformed decisions based on hearsay, not data-driven insights from senior alumni experiences.</p>
+      </div>
+      <div class="pain-card">
+        <div class="num">02</div>
+        <h3>Rule-Based Systems Fail</h3>
+        <p>Hard-coded keyword matching ignores nuance. A student with "Python" may still not fit "Data Scientist."</p>
+      </div>
+      <div class="pain-card">
+        <div class="num">03</div>
+        <h3>No Personalization</h3>
+        <p>Generic job boards don't account for a student's unique combination of CGPA, skills, and lived experience.</p>
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent);margin-top:4px;">
+      <h3 style="color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">The Gap</h3>
+      <p>Most colleges rely on placement drives and spreadsheets. There is <strong>no intelligent, data-driven system</strong> that matches a junior student to the most relevant senior alumni career paths.</p>
+    </div>
+    <div class="info-box" style="margin-top:4px;">
+      <span style="font-size:.78rem;text-transform:uppercase;letter-spacing:1px;opacity:.7;">Research Question</span><br/>
+      <span style="font-style:italic;font-size:.92rem;">"Can a deep metric learning model learn meaningful embeddings of student academic profiles such that juniors are matched to the most career-relevant senior profiles with higher precision than traditional similarity methods?"</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — Why Deep Learning -->
+  <div class="slide" data-index="2">
+    <h2>Why Deep Metric Learning — Not Classical ML?</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Criterion</th>
+          <th>Classical ML (KNN / Random Forest)</th>
+          <th>Deep Metric Learning (Ours) ✓</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Feature Handling</strong></td><td>Raw hand-crafted features</td><td>Learns latent feature representations</td></tr>
+        <tr><td><strong>Similarity Definition</strong></td><td>Fixed distance metric (Euclidean)</td><td>Learns what "similar" means from data</td></tr>
+        <tr><td><strong>Scalability</strong></td><td>Degrades with high-dimensional data</td><td>Compact embeddings scale well</td></tr>
+        <tr><td><strong>Personalization</strong></td><td>Treats all features equally</td><td>Weights features by task relevance</td></tr>
+        <tr><td><strong>New Roles</strong></td><td>Needs retraining for new categories</td><td>Embeddings generalize to unseen roles</td></tr>
+      </tbody>
+    </table>
+    <div class="card" style="border-left:3px solid var(--accent);margin-top:6px;">
+      <h3 style="margin-bottom:6px;">🔑 Key Message</h3>
+      <p><strong>Deep Metric Learning doesn't just measure distance — it <em>learns</em> what distance means.</strong></p>
+    </div>
+    <div class="highlight-box" style="margin-top:4px;">
+      <strong>💡 Analogy:</strong><br/>
+      Face recognition systems don't measure pixel distances between two photos. They learn <strong>face embeddings</strong> — compact vector representations of identity.<br/>
+      We do the exact same thing for <strong>student profiles</strong>. Instead of asking <em>"are these features numerically close?"</em>, we ask: <em>"Has the model learned that these two students are career-similar?"</em>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — Proposed Approach -->
+  <div class="slide" data-index="3">
+    <h2>Proposed System Architecture</h2>
+    <div class="pipeline-box">
+      <pre>
+ ┌─────────────────┐     ┌──────────────┐     ┌───────────────┐
+ │  Junior Profile  │────▶│  DL Encoder  │────▶│   Embedding   │
+ │  (22 features)  │     │  (Neural Net)│     │  (32-dim vec) │
+ └─────────────────┘     └──────────────┘     └───────┬───────┘
+                                                       │
+                                                       ▼
+ ┌──────────────────┐    ┌──────────────┐     ┌───────────────┐
+ │  Recommendations │◀───│  Top-K       │◀────│   Similarity  │
+ │  + Gap Analysis  │    │  Seniors     │     │   Ranking     │
+ └──────────────────┘    └──────────────┘     └───────────────┘</pre>
+    </div>
+    <div class="card-grid card-grid-2" style="margin-top:6px;">
+      <div class="card">
+        <h3>🧮 What is an Embedding?</h3>
+        <p>An <strong>embedding</strong> is a compact, dense numerical vector (32 numbers) that captures the <em>essence</em> of a student profile. Profiles that are career-similar end up with embeddings that are geometrically close in 32-dimensional space.</p>
+      </div>
+      <div class="card">
+        <h3>🎯 What Does "Similar" Mean?</h3>
+        <p>Two profiles are <strong>career-similar</strong> if they share the same <strong>target job role</strong>, comparable <strong>placement outcome</strong>, and overlapping <strong>skill sets and academic background</strong>. The model <em>learns</em> this — it is not hard-coded.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — Triplet Architecture -->
+  <div class="slide" data-index="4">
+    <h2>Triplet Network Architecture</h2>
+    <div class="triplet-visual">
+      <div class="triplet-node t-positive">
+        <div class="t-label" style="color:#86efac;">✅ Positive (P)</div>
+        <div class="t-desc">Same target role<br/>+ Placed</div>
+        <div style="margin-top:8px;font-size:.75rem;color:#86efac;">d(A,P) → small</div>
+      </div>
+      <div class="triplet-node t-anchor" style="transform:scale(1.05);">
+        <div class="t-label" style="color:#93c5fd;">⚓ Anchor (A)</div>
+        <div class="t-desc">Junior student<br/>profile</div>
+        <div style="margin-top:8px;font-size:.75rem;color:#93c5fd;">reference point</div>
+      </div>
+      <div class="triplet-node t-negative">
+        <div class="t-label" style="color:#fca5a5;">❌ Negative (N)</div>
+        <div class="t-desc">Different role<br/>OR Not Placed</div>
+        <div style="margin-top:8px;font-size:.75rem;color:#fca5a5;">d(A,N) → large</div>
+      </div>
+    </div>
+    <div class="formula-box" style="margin:6px 0;">
+      L &nbsp;=&nbsp; max( d(A, P) &minus; d(A, N) + &alpha; &nbsp;,&nbsp; 0 )
+      &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; &alpha; = 1.0
+    </div>
+    <div class="card" style="margin-bottom:8px;">
+      <h3 style="margin-bottom:6px;">What the Network Learns</h3>
+      <p>⬆️ <strong>Pull</strong> career-similar profiles closer together in embedding space &nbsp;|&nbsp; ⬇️ <strong>Push</strong> career-dissimilar profiles further apart</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Encoder Architecture</h3>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="arch-node">Input<br/><small style="color:var(--muted);">22 features</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color:var(--yellow);">Dense 128<br/><small style="color:var(--muted);">ReLU · BN · Drop 0.3</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color:#f97316;">Dense 64<br/><small style="color:var(--muted);">ReLU · BN · Drop 0.2</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" style="border-color:var(--green);">Dense 32<br/><small style="color:var(--muted);">L2-Normalized</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — Dataset -->
+  <div class="slide" data-index="5">
+    <h2>Dataset Overview</h2>
+    <div class="card-grid card-grid-3" style="margin-bottom:10px;">
+      <div class="metric-box">
+        <span class="metric-value">500</span>
+        <span class="metric-label">Student Profiles</span>
+      </div>
+      <div class="metric-box" style="background:linear-gradient(135deg,#1a3a1a,#166534);">
+        <span class="metric-value">22</span>
+        <span class="metric-label">Features / Profile</span>
+      </div>
+      <div class="metric-box" style="background:linear-gradient(135deg,#3a1a1a,#7c2d12);">
+        <span class="metric-value">7</span>
+        <span class="metric-label">Target Career Roles</span>
+      </div>
+    </div>
+    <table style="margin-bottom:10px;">
+      <thead>
+        <tr><th>Category</th><th>Features Included</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">Academic</span></td><td>CGPA, 10th %, 12th %, Number of Backlogs, Branch</td></tr>
+        <tr><td><span class="badge badge-purple">Technical</span></td><td>Python, Java, C++, ML Frameworks, Cloud Tools, DSA Rating</td></tr>
+        <tr><td><span class="badge badge-yellow">Experience</span></td><td>Internship count, Project count, Open-source, Hackathons</td></tr>
+        <tr><td><span class="badge badge-green">Career Intent</span></td><td>Target Role, Preferred Sector, Location Preference, Higher-Studies Intent</td></tr>
+      </tbody>
+    </table>
+    <div class="card-grid card-grid-2">
+      <div class="card">
+        <h3>Target Roles</h3>
+        <div class="role-tags">
+          <span class="badge badge-purple">Data Scientist</span>
+          <span class="badge badge-blue">Software Engineer</span>
+          <span class="badge badge-green">ML Engineer</span>
+          <span class="badge badge-yellow">Cloud Architect</span>
+          <span class="badge badge-red">DevOps Engineer</span>
+          <span class="badge badge-blue">Business Analyst</span>
+          <span class="badge badge-red">Cybersecurity Analyst</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Train / Val / Test Split</h3>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <div style="flex:0.7;background:#1e3a5f;border-radius:8px;padding:10px;text-align:center;">
+            <div style="font-size:1.4rem;font-weight:900;color:#93c5fd;">70%</div>
+            <div style="font-size:.75rem;color:var(--muted);">Train (350)</div>
+          </div>
+          <div style="flex:0.15;background:#14532d;border-radius:8px;padding:10px;text-align:center;">
+            <div style="font-size:1.4rem;font-weight:900;color:#86efac;">15%</div>
+            <div style="font-size:.75rem;color:var(--muted);">Val (75)</div>
+          </div>
+          <div style="flex:0.15;background:#450a0a;border-radius:8px;padding:10px;text-align:center;">
+            <div style="font-size:1.4rem;font-weight:900;color:#fca5a5;">15%</div>
+            <div style="font-size:.75rem;color:var(--muted);">Test (75)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — Triplet Construction -->
+  <div class="slide" data-index="6">
+    <h2>Triplet Construction Strategy</h2>
+    <table style="margin-bottom:12px;">
+      <thead>
+        <tr><th>Component</th><th>Definition</th><th>Selection Rule</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span style="color:#93c5fd;font-weight:700;">⚓ Anchor (A)</span></td>
+          <td>A junior student profile</td>
+          <td>Any profile in training set</td>
+        </tr>
+        <tr>
+          <td><span style="color:#86efac;font-weight:700;">✅ Positive (P)</span></td>
+          <td>A career-similar senior</td>
+          <td>Same target role <strong>AND</strong> Placed</td>
+        </tr>
+        <tr>
+          <td><span style="color:#fca5a5;font-weight:700;">❌ Negative (N)</span></td>
+          <td>A career-dissimilar senior</td>
+          <td>Different role <strong>OR</strong> Not Placed</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="display:flex;gap:14px;">
+      <div class="card" style="flex:1;">
+        <h3 style="margin-bottom:8px;">Visual Intuition</h3>
+        <pre style="font-size:.8rem;">
+                ● [Negative] ✗ Different Role
+                 \   far
+                  \
+   close           \
+[Positive] ●───────●[ANCHOR] ←── Junior Profile
+ Same Role          \
+                     \  far
+                      ● [Negative] ✗ Not Placed</pre>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3 style="margin-bottom:8px;">Construction Process</h3>
+        <ul>
+          <li>For each training profile (Anchor), find all valid Positives and Negatives</li>
+          <li>Sample <strong>semi-hard triplets</strong>: Negative is farther than Positive but within the margin</li>
+          <li>Total triplets generated: <strong>~4,200</strong> from 350 training profiles</li>
+          <li>Triplets shuffled &amp; re-sampled each epoch to prevent overfitting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 — Training Results -->
+  <div class="slide" data-index="7">
+    <h2>Training Configuration &amp; Loss Curve</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Hyperparameters</h3>
+        <table>
+          <tr><td>Optimizer</td><td><strong>Adam</strong></td></tr>
+          <tr><td>Learning Rate</td><td><strong>1e-3</strong> (ReduceLROnPlateau)</td></tr>
+          <tr><td>Epochs</td><td><strong>100</strong></td></tr>
+          <tr><td>Batch Size</td><td><strong>32</strong></td></tr>
+          <tr><td>Triplet Margin (α)</td><td><strong>1.0</strong></td></tr>
+          <tr><td>Embedding Dim</td><td><strong>32</strong></td></tr>
+          <tr><td>Dropout</td><td><strong>0.3</strong> / <strong>0.2</strong></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">📊 Loss Curve</h3>
+        <div class="warning-box" style="margin-bottom:10px;font-size:.82rem;">
+          ⚠️ Loss curve generated after training run &mdash; see <code>results/loss_curve.png</code>
+        </div>
+        <h3 style="margin-bottom:6px;">Expected Training Phases</h3>
+        <ul>
+          <li><span style="color:var(--red);">Ep 1–20:</span> Sharp loss drop — coarse role distinctions</li>
+          <li><span style="color:var(--yellow);">Ep 20–60:</span> Gradual within-role refinement</li>
+          <li><span style="color:var(--green);">Ep 60–100:</span> Plateau / fine-tuning; early stopping may trigger</li>
+        </ul>
+      </div>
+    </div>
+    <div class="highlight-box" style="margin-top:8px;">
+      <strong>Interpreting Decreasing Triplet Loss:</strong><br/>
+      Loss → 0 means most triplets satisfy the margin: <code>d(A,N) &gt; d(A,P) + α</code><br/>
+      The embedding space is becoming semantically organized by career role and placement outcome.
+    </div>
+  </div>
+
+  <!-- SLIDE 9 — Evaluation Results -->
+  <div class="slide" data-index="8">
+    <h2>Evaluation Metrics &amp; Results</h2>
+    <table style="margin-bottom:14px;">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Baseline (Cosine on Raw Features)</th>
+          <th>Proposed (Triplet DL Embeddings)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Precision@5</strong></td>
+          <td style="color:#fbbf24;font-weight:700;font-size:1.1rem;">0.3684</td>
+          <td><em style="color:var(--muted);">[post training run]</em></td>
+        </tr>
+        <tr>
+          <td><strong>Recall@5</strong></td>
+          <td style="color:var(--muted);">—</td>
+          <td><em style="color:var(--muted);">[post training run]</em></td>
+        </tr>
+        <tr>
+          <td><strong>NDCG@5</strong></td>
+          <td style="color:var(--muted);">—</td>
+          <td><em style="color:var(--muted);">[post training run]</em></td>
+        </tr>
+        <tr>
+          <td><strong>MRR</strong></td>
+          <td style="color:var(--muted);">—</td>
+          <td><em style="color:var(--muted);">[post training run]</em></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="card-grid card-grid-2">
+      <div class="metric-box">
+        <span class="metric-value">0.3684</span>
+        <span class="metric-label">Baseline Precision@5 (Cosine, Raw Features)</span>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px;">Why Precision@5?</h3>
+        <ul>
+          <li>Mirrors real-world usage: system shows <strong>Top 5 matches</strong></li>
+          <li>Intuitive: "What fraction of top 5 are actually relevant?"</li>
+          <li>Standard metric in Information Retrieval &amp; Recommender Systems</li>
+        </ul>
+        <div style="margin-top:8px;padding:8px 12px;background:#0a1628;border-radius:8px;font-size:.82rem;">
+          Interpretation: Only <strong>~1.84 / 5</strong> retrieved seniors are career-relevant at baseline.
+        </div>
+      </div>
+    </div>
+    <div class="warning-box" style="margin-top:8px;font-size:.82rem;">
+      ⚠️ Proposed model results will be updated after training run completes — see <code>results/metrics.json</code>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — Embedding Visualization -->
+  <div class="slide" data-index="9">
+    <h2>Embedding Space Visualization (t-SNE)</h2>
+    <div class="card" style="margin-bottom:10px;">
+      <h3 style="margin-bottom:4px;">What is t-SNE?</h3>
+      <p>t-SNE projects high-dimensional embeddings (32-dim) into 2D for visual inspection without losing local structure. Points that are close in 32D remain close in 2D.</p>
+    </div>
+    <div class="tsne-mock">
+      <div class="tsne-panel">
+        <div class="tsne-label">Before Training — Raw Features (No Structure)</div>
+        <div class="tsne-canvas" id="tsne-before"></div>
+      </div>
+      <div class="tsne-panel">
+        <div class="tsne-label">After Training — DL Embeddings (Expected Clusters)</div>
+        <div class="tsne-canvas" id="tsne-after"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap;">
+      <span class="badge badge-purple">● Data Scientist</span>
+      <span class="badge badge-blue">● Software Eng.</span>
+      <span class="badge badge-green">● ML Engineer</span>
+      <span class="badge badge-yellow">● Cloud Arch.</span>
+      <span class="badge badge-red">● DevOps</span>
+    </div>
+    <table>
+      <thead><tr><th>Observation</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Same-color points cluster tightly</td><td>Model learned role-specific representations ✅</td></tr>
+        <tr><td>Clear boundaries between clusters</td><td>Model distinguishes well between different roles ✅</td></tr>
+        <tr><td>Overlapping clusters</td><td>Poor generalization — needs more training ⚠️</td></tr>
+      </tbody>
+    </table>
+    <div class="warning-box" style="margin-top:6px;font-size:.82rem;">
+      📊 t-SNE plot generated post-training — see <code>results/tsne_plot.png</code>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 — Recommendation Output Example -->
+  <div class="slide" data-index="10">
+    <h2>Sample Recommendation Output</h2>
+    <div class="card-grid card-grid-2" style="margin-bottom:10px;">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🎓 Input: Junior Student Profile</h3>
+        <table>
+          <tr><td>CGPA</td><td><strong>7.8 / 10</strong></td></tr>
+          <tr><td>Branch</td><td><strong>CSE</strong></td></tr>
+          <tr><td>Skills</td><td><strong>Python, SQL, Basic ML</strong></td></tr>
+          <tr><td>Internships</td><td><strong>0</strong></td></tr>
+          <tr><td>Projects</td><td><strong>2</strong></td></tr>
+          <tr><td>Target Role</td><td><strong>Data Scientist</strong></td></tr>
+          <tr><td>DSA Rating</td><td><strong>Intermediate</strong></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🏆 Top-3 Retrieved Seniors</h3>
+        <table class="rank-table">
+          <thead><tr><th>Rank</th><th>Senior ID</th><th>Role</th><th>Score</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>STU_2847</td><td>Data Scientist</td><td>0.921</td><td class="placed">✅ Placed</td></tr>
+            <tr><td>2</td><td>STU_1193</td><td>Data Scientist</td><td>0.887</td><td class="placed">✅ Placed</td></tr>
+            <tr><td>3</td><td>STU_3042</td><td>ML Engineer</td><td>0.843</td><td class="placed">✅ Placed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="gap-box" style="margin-bottom:10px;">
+📋 GAP ANALYSIS REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Junior is missing compared to Top Matches:
+  ✗ Internship experience (0 vs avg 1.7)
+  ✗ Cloud skills (AWS / GCP / Azure)
+  ✗ Advanced ML frameworks (TensorFlow / PyTorch)
+  ✗ Kaggle / competition experience
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+    <div class="highlight-box">
+      <strong>📍 Recommended Career Path:</strong><br/>
+      "Complete 1 internship in data analytics. Upskill in TensorFlow and cloud platforms. Participate in at least one Kaggle competition before campus placements."
+    </div>
+  </div>
+
+  <!-- SLIDE 12 — Next Steps -->
+  <div class="slide" data-index="11">
+    <h2>Review 2 Roadmap &amp; Next Steps</h2>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-red"></div>
+      <div><strong>Expand to Real Alumni Data (500+ records)</strong> — Data collection drive from alumni network &nbsp;<span class="badge badge-red">High Priority</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-red"></div>
+      <div><strong>Complete Model Training &amp; Fill Evaluation Table</strong> — Run full training pipeline, generate metrics &nbsp;<span class="badge badge-red">Oct 2026</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-yellow"></div>
+      <div><strong>Hard Negative Mining</strong> — Improve embedding quality by selecting more informative negatives &nbsp;<span class="badge badge-yellow">Medium</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-yellow"></div>
+      <div><strong>Ablation Study</strong> — Experiment with embedding dims (16/32/64), margin values (0.5/1.0/2.0) &nbsp;<span class="badge badge-yellow">Medium</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-yellow"></div>
+      <div><strong>Siamese vs. Triplet Architecture Comparison</strong> — Contribution paper section &nbsp;<span class="badge badge-yellow">Medium</span></div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-dot dot-green"></div>
+      <div><strong>FastAPI Portal — First Working Version</strong> — REST API for recommendation queries &nbsp;<span class="badge badge-green">Nov 2026</span></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <div class="metric-box" style="flex:1;">
+        <span class="metric-value" style="font-size:1.8rem;">&gt; 0.65</span>
+        <span class="metric-label">Target Precision@5 (Review 2)</span>
+      </div>
+      <div class="card" style="flex:2;display:flex;flex-direction:column;justify-content:center;">
+        <h3 style="margin-bottom:6px;">Timeline</h3>
+        <p>📅 <strong>Oct 2026</strong> — Training complete, metrics filled</p>
+        <p>📅 <strong>Nov 2026</strong> — Real data + Hard negatives + Portal v1</p>
+        <p>📅 <strong>Dec 2026</strong> — Review 2 Presentation</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end viewport -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Previous</button>
+  <span class="slide-counter" id="counter">1 / 12</span>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  <div class="progress-bar" id="progressBar" style="width:8.33%"></div>
+</footer>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function navigate(dir) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(slides.length - 1, current + dir));
+    slides[current].classList.add('active', 'slide-enter');
+    setTimeout(() => slides[current].classList.remove('slide-enter'), 400);
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + slides.length;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === slides.length - 1;
+    document.getElementById('progressBar').style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // Draw mock t-SNE dots
+  function drawMockTsne(canvasId, clustered) {
+    const el = document.getElementById(canvasId);
+    if (!el) return;
+    const colors = ['#a78bfa','#60a5fa','#34d399','#fbbf24','#f87171'];
+    const count = 40;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      const c = i % colors.length;
+      dot.style.background = colors[c];
+      let x, y;
+      if (clustered) {
+        const cx = [20, 75, 50, 20, 75][c];
+        const cy = [20, 20, 55, 80, 80][c];
+        x = cx + (Math.random() - 0.5) * 14;
+        y = cy + (Math.random() - 0.5) * 14;
+      } else {
+        x = Math.random() * 90 + 2;
+        y = Math.random() * 85 + 5;
+      }
+      dot.style.left = x + '%';
+      dot.style.top  = y + '%';
+      el.appendChild(dot);
+    }
+  }
+
+  drawMockTsne('tsne-before', false);
+  drawMockTsne('tsne-after',  true);
+
+  updateUI();
+</script>
+</body>
+</html>

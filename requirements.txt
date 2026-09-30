@@ -1,0 +1,10 @@
+torch
+numpy
+pandas
+scikit-learn
+matplotlib
+umap-learn
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Model checkpoints (large binary files)
+models/*.pth
+models/*.pt
+
+# Data files (can be regenerated)
+data/*.csv
+
+# Results (generated at runtime)
+results/*.png
+results/*.json
+results/*.txt
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db
