@@ -42,7 +42,7 @@ def _cgpa_distribution(n: int) -> np.ndarray:
 
 
 def _generate_backlogs(cgpa: float) -> int:
-    """Lower CGPA → higher probability of backlogs."""
+    """Lower CGPA -> higher probability of backlogs."""
     if cgpa >= 8.5:
         weights = [0.92, 0.05, 0.02, 0.005, 0.004, 0.001]
     elif cgpa >= 7.0:
@@ -73,9 +73,9 @@ def _determine_outcome(
 ) -> str:
     """
     Assign placement outcome with realistic feature correlations:
-    - target_role == 'Higher Studies' → 80 % chance of 'Higher Studies' outcome
-    - Strong profile                   → mostly 'Placed'
-    - Weak profile                     → mostly 'Not Placed'
+    - target_role == 'Higher Studies' -> 80 % chance of 'Higher Studies' outcome
+    - Strong profile                   -> mostly 'Placed'
+    - Weak profile                     -> mostly 'Not Placed'
     """
     # Higher Studies intent
     if target_role == "Higher Studies":
@@ -90,7 +90,7 @@ def _determine_outcome(
     score += min(num_projects / 5.0, 1.0) * 1.5            # Projects (max 1.5)
     score -= min(backlogs / 5.0, 1.0) * 1.5                # Backlog penalty
 
-    # Map score → outcome probabilities
+    # Map score -> outcome probabilities
     if score >= 7.0:
         weights = [0.85, 0.10, 0.05]
     elif score >= 5.0:
@@ -177,7 +177,7 @@ def print_statistics(df: pd.DataFrame) -> None:
     print("  DATASET STATISTICS")
     print("=" * 60)
     print(f"  Total profiles      : {len(df)}")
-    print(f"\n  CGPA  — mean: {df['cgpa'].mean():.2f} | std: {df['cgpa'].std():.2f} "
+    print(f"\n  CGPA  - mean: {df['cgpa'].mean():.2f} | std: {df['cgpa'].std():.2f} "
           f"| min: {df['cgpa'].min():.2f} | max: {df['cgpa'].max():.2f}")
     print(f"  Backlogs (0)        : {(df['backlogs'] == 0).sum()} "
           f"({(df['backlogs'] == 0).mean() * 100:.1f} %)")

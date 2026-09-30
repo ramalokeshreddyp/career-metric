@@ -4,7 +4,7 @@ model.py
 PyTorch model definitions for the Deep Learning Career Profile Matching project.
 
 Exports:
-- ProfileEncoder  – deep MLP that maps profile vectors → L2-normalised embeddings.
+- ProfileEncoder  – deep MLP that maps profile vectors -> L2-normalised embeddings.
 - TripletLoss     – margin-based triplet loss (Euclidean distance).
 - TripletNet      – wrapper that applies a shared ProfileEncoder to (a, p, n) tuples.
 
@@ -24,9 +24,9 @@ class ProfileEncoder(nn.Module):
 
     Architecture
     ------------
-    Linear(input_dim → 128) → ReLU → BatchNorm1d(128) → Dropout(0.3)
-    Linear(128 → 64)        → ReLU → BatchNorm1d(64)  → Dropout(0.3)
-    Linear(64 → embedding_dim)
+    Linear(input_dim -> 128) -> ReLU -> BatchNorm1d(128) -> Dropout(0.3)
+    Linear(128 -> 64)        -> ReLU -> BatchNorm1d(64)  -> Dropout(0.3)
+    Linear(64 -> embedding_dim)
     L2 normalisation (unit sphere projection)
 
     Parameters

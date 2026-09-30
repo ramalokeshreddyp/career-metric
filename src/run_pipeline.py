@@ -5,7 +5,7 @@ Master pipeline runner for the Deep Learning Career Profile Matching project.
 
 Executes the full pipeline in order:
   1. Generate dataset (if CSV not present)
-  2. Preprocessing — fit encoder, save train/val/test splits
+  2. Preprocessing - fit encoder, save train/val/test splits
   3. Baseline evaluation (Precision@5)
   4. Training (if best_model.pth not present)
   5. Full evaluation (baseline vs. proposed DL model)
@@ -49,7 +49,7 @@ def _step_timer(label: str, fn, *args, **kwargs):
     t0 = time.time()
     result = fn(*args, **kwargs)
     elapsed = time.time() - t0
-    print(f"  ✓ {label} completed in {elapsed:.1f}s")
+    print(f"  OK {label} completed in {elapsed:.1f}s")
     return result
 
 
@@ -69,7 +69,7 @@ def step_generate_dataset() -> None:
 
     df = generate_profiles()
     df.to_csv(PROFILES_CSV, index=False)
-    print(f"  Dataset saved → {PROFILES_CSV}  ({len(df)} profiles)")
+    print(f"  Dataset saved -> {PROFILES_CSV}  ({len(df)} profiles)")
     print_statistics(df)
 
 
@@ -86,13 +86,13 @@ def step_preprocessing():
         train_df = pd.read_csv(TRAIN_CSV)
         val_df   = pd.read_csv(VAL_CSV)
         test_df  = pd.read_csv(TEST_CSV)
-        print(f"  Splits already present — train:{len(train_df)} val:{len(val_df)} test:{len(test_df)}")
+        print(f"  Splits already present - train:{len(train_df)} val:{len(val_df)} test:{len(test_df)}")
     else:
         train_df, val_df, test_df = split_dataset(df)
 
     encoder = StudentProfileEncoder()
     encoder.fit(train_df)
-    print(f"  Encoder fitted — feature_dim: {encoder.feature_dim}")
+    print(f"  Encoder fitted - feature_dim: {encoder.feature_dim}")
     return encoder, train_df, val_df, test_df
 
 
@@ -111,7 +111,7 @@ def step_baseline(encoder, train_df, test_df) -> float:
 def step_train() -> None:
     """Train the ProfileEncoder if no checkpoint exists."""
     if os.path.exists(BEST_MODEL_PATH):
-        print(f"  Checkpoint found at {BEST_MODEL_PATH} — skipping training.")
+        print(f"  Checkpoint found at {BEST_MODEL_PATH} - skipping training.")
         return
     print("  No checkpoint found. Starting training …")
     from train import train
@@ -153,7 +153,7 @@ def step_evaluate() -> dict:
     os.makedirs(RESULTS_DIR, exist_ok=True)
     with open(EVAL_JSON_PATH, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"  Results saved → {EVAL_JSON_PATH}")
+    print(f"  Results saved -> {EVAL_JSON_PATH}")
     return results
 
 
@@ -178,7 +178,7 @@ def step_summary(results: dict) -> None:
                "Recall@5", "NDCG@5", "MRR"]
 
     w = 14
-    print(f"\n  {'Metric':<{w}} {'Baseline':>10}  {'DL Model':>10}  {'Δ (DL−Base)':>12}")
+    print(f"\n  {'Metric':<{w}} {'Baseline':>10}  {'DL Model':>10}  {'Delta (DL-Base)':>12}")
     print("  " + "-" * 52)
     for m in metrics:
         bv  = b.get(m, float("nan"))
@@ -195,7 +195,7 @@ def step_summary(results: dict) -> None:
         os.path.join(RESULTS_DIR, "tsne_by_outcome.png"),
         os.path.join(RESULTS_DIR, "similarity_heatmap.png"),
     ]:
-        status = "✓" if os.path.exists(path) else "✗"
+        status = "OK" if os.path.exists(path) else "FAIL"
         print(f"    {status}  {path}")
     print()
 
@@ -205,7 +205,7 @@ def step_summary(results: dict) -> None:
 def main() -> None:
     total_start = time.time()
 
-    _banner("Deep Learning Career Profile Matching — Full Pipeline")
+    _banner("Deep Learning Career Profile Matching - Full Pipeline")
 
     # 1. Dataset
     _banner("Step 1: Dataset Generation")

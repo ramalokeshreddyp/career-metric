@@ -28,7 +28,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-# Local imports — ensure src/ is on the path when running directly
+# Local imports - ensure src/ is on the path when running directly
 sys.path.insert(0, os.path.dirname(__file__))
 
 from model import ProfileEncoder, TripletLoss, TripletNet
@@ -81,7 +81,7 @@ def load_or_split(
         train_df = pd.read_csv(train_path)
         val_df = pd.read_csv(val_path)
         test_df = pd.read_csv(test_path)
-        print(f"Loaded splits — train: {len(train_df)}, val: {len(val_df)}, test: {len(test_df)}")
+        print(f"Loaded splits - train: {len(train_df)}, val: {len(val_df)}, test: {len(test_df)}")
     else:
         profiles_path = os.path.join(data_dir, "student_profiles.csv")
         if not os.path.exists(profiles_path):
@@ -173,7 +173,7 @@ def plot_loss_curve(
     ax.plot(epochs, val_losses, label="Val Loss", linewidth=2, color="#ff7f0e", linestyle="--")
     ax.set_xlabel("Epoch", fontsize=13)
     ax.set_ylabel("Triplet Loss", fontsize=13)
-    ax.set_title("Training & Validation Loss — Profile Embedding Network", fontsize=14)
+    ax.set_title("Training & Validation Loss - Profile Embedding Network", fontsize=14)
     ax.legend(fontsize=12)
     ax.grid(True, alpha=0.4)
     ax.set_xlim(1, len(train_losses))
@@ -181,7 +181,7 @@ def plot_loss_curve(
     plt.tight_layout()
     plt.savefig(save_path, dpi=150)
     plt.close(fig)
-    print(f"Loss curve saved → {save_path}")
+    print(f"Loss curve saved -> {save_path}")
 
 
 # ── Main training loop ────────────────────────────────────────────────────────
@@ -211,7 +211,7 @@ def train(
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
     print(f"\n{'=' * 60}")
-    print("  Deep Learning Career Profile Matching — Training")
+    print("  Deep Learning Career Profile Matching - Training")
     print(f"  Device: {DEVICE}")
     print(f"{'=' * 60}\n")
 
@@ -303,7 +303,7 @@ def train(
 
     with open(LOSS_HISTORY_PATH, "w") as f:
         json.dump(loss_history, f, indent=2)
-    print(f"\nLoss history saved → {LOSS_HISTORY_PATH}")
+    print(f"\nLoss history saved -> {LOSS_HISTORY_PATH}")
 
     plot_loss_curve(train_losses, val_losses, LOSS_CURVE_PATH)
 
@@ -317,7 +317,7 @@ def train(
     print(f"  Final val loss   : {final_val:.4f}")
     print(f"  Best epoch       : {best_epoch}  (val loss: {best_val_loss:.4f})")
     print(f"  Total time       : {total_time:.1f}s")
-    print(f"  Best model saved → {BEST_MODEL_PATH}")
+    print(f"  Best model saved -> {BEST_MODEL_PATH}")
     print(f"{'=' * 60}\n")
 
     return {

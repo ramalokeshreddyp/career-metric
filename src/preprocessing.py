@@ -47,13 +47,13 @@ class StudentProfileEncoder:
 
     Feature layout (total length = len(MINMAX_COLS) + 1 + len(BINARY_COLS) + 7):
         - 4  min-max normalised continuous features
-        - 1  DSA rating (ordinal → [0, 0.33, 0.67, 1.0])
+        - 1  DSA rating (ordinal -> [0, 0.33, 0.67, 1.0])
         - 10 binary skill / activity flags
         - 7  target-role one-hot vector
 
     Parameters
     ----------
-    None — call ``fit`` or ``fit_transform`` to initialise.
+    None - call ``fit`` or ``fit_transform`` to initialise.
 
     Attributes
     ----------

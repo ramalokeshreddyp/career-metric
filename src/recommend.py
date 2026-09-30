@@ -186,12 +186,12 @@ def _build_recommended_path(
     cgpa = float(junior_row.get("cgpa", 0.0))
     if cgpa < 7.0:
         lines.append(
-            "Your CGPA is below the typical cutoff (7.0) for many recruiters — "
+            "Your CGPA is below the typical cutoff (7.0) for many recruiters - "
             "focus on projects and certifications to compensate."
         )
     if not int(junior_row.get("internship", 0)):
         lines.append(
-            "Securing an internship — even a short one — significantly boosts "
+            "Securing an internship - even a short one - significantly boosts "
             "placement chances based on historical peer data."
         )
 
@@ -229,7 +229,7 @@ def get_recommendations(
     dict with keys:
         'top_matches'       : list of dicts (top-K senior profiles + similarity)
         'missing_skills'    : list of skill name strings
-        'recommended_path'  : str  — actionable career advice
+        'recommended_path'  : str  - actionable career advice
         'similarity_scores' : list of float
     """
     junior_df  = _build_junior_row(junior_profile_dict)
@@ -327,9 +327,9 @@ def format_recommendation_output(rec_dict: Dict[str, Any]) -> str:
     if missing:
         lines.append("  SKILL GAPS vs. TOP SENIORS")
         for skill in missing:
-            lines.append(f"    ✗ {skill}")
+            lines.append(f"    FAIL {skill}")
     else:
-        lines.append("  SKILL GAPS: None — your skills align well with top seniors.")
+        lines.append("  SKILL GAPS: None - your skills align well with top seniors.")
 
     lines.append(f"\n  RECOMMENDED PATH")
     lines.append(f"  {rec_dict.get('recommended_path', '')}")
@@ -372,7 +372,7 @@ def load_model_and_encoder() -> tuple:
         model.load_state_dict(new_state)
         print(f"[recommend] Loaded model from {BEST_MODEL_PATH}")
     else:
-        print("[recommend] WARNING: best_model.pth not found — using untrained encoder.")
+        print("[recommend] WARNING: best_model.pth not found - using untrained encoder.")
 
     return model, encoder, train_df
 
@@ -425,4 +425,4 @@ if __name__ == "__main__":
     for i, (match, score) in enumerate(
         zip(rec["top_matches"], rec["similarity_scores"]), 1
     ):
-        print(f"  #{i} {match['student_id']:>8}  →  {score:.6f}")
+        print(f"  #{i} {match['student_id']:>8}  ->  {score:.6f}")

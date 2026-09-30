@@ -4,9 +4,9 @@ visualize.py
 Embedding visualisation for the Deep Learning Career Profile Matching project.
 
 Generates three publication-quality plots:
-  1. results/tsne_by_role.png    — t-SNE embeddings coloured by target role
-  2. results/tsne_by_outcome.png — t-SNE embeddings coloured by placement outcome
-  3. results/similarity_heatmap.png — pairwise cosine-similarity heatmap (30 profiles)
+  1. results/tsne_by_role.png    - t-SNE embeddings coloured by target role
+  2. results/tsne_by_outcome.png - t-SNE embeddings coloured by placement outcome
+  3. results/similarity_heatmap.png - pairwise cosine-similarity heatmap (30 profiles)
 
 Uses TSNE from sklearn. Falls back gracefully if umap-learn is unavailable.
 
@@ -79,7 +79,7 @@ def load_or_build_model(encoder: StudentProfileEncoder, embedding_dim: int = 32)
         model.load_state_dict(new_state)
         print(f"[visualize] Loaded best model from {BEST_MODEL_PATH}")
     else:
-        print("[visualize] WARNING: best_model.pth not found — using random encoder weights.")
+        print("[visualize] WARNING: best_model.pth not found - using random encoder weights.")
     model.eval()
     model.to(DEVICE)
     return model
@@ -108,13 +108,13 @@ def run_tsne(embeddings: np.ndarray, perplexity: float = 30.0) -> np.ndarray:
         n_components=2,
         perplexity=effective_perplexity,
         random_state=RANDOM_STATE,
-        n_iter=1000,
+        max_iter=1000,
         init="pca",
     )
     return tsne.fit_transform(embeddings)
 
 
-# ── Plot 1 — t-SNE by target role ─────────────────────────────────────────────
+# ── Plot 1 - t-SNE by target role ─────────────────────────────────────────────
 
 def plot_tsne_by_role(
     coords_2d: np.ndarray,
@@ -146,10 +146,10 @@ def plot_tsne_by_role(
     plt.tight_layout()
     plt.savefig(save_path, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
-    print(f"[visualize] Saved → {save_path}")
+    print(f"[visualize] Saved -> {save_path}")
 
 
-# ── Plot 2 — t-SNE by placement outcome ──────────────────────────────────────
+# ── Plot 2 - t-SNE by placement outcome ──────────────────────────────────────
 
 def plot_tsne_by_outcome(
     coords_2d: np.ndarray,
@@ -181,10 +181,10 @@ def plot_tsne_by_outcome(
     plt.tight_layout()
     plt.savefig(save_path, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
-    print(f"[visualize] Saved → {save_path}")
+    print(f"[visualize] Saved -> {save_path}")
 
 
-# ── Plot 3 — Pairwise similarity heatmap ─────────────────────────────────────
+# ── Plot 3 - Pairwise similarity heatmap ─────────────────────────────────────
 
 def plot_similarity_heatmap(
     embeddings: np.ndarray,
@@ -245,7 +245,7 @@ def plot_similarity_heatmap(
     plt.tight_layout()
     plt.savefig(save_path, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
-    print(f"[visualize] Saved → {save_path}")
+    print(f"[visualize] Saved -> {save_path}")
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -282,19 +282,19 @@ def main() -> None:
     print("[visualize] Running t-SNE (this may take ~30 s for 500 samples) …")
     coords_2d = run_tsne(embeddings)
 
-    # Plot 1 — by role
+    # Plot 1 - by role
     plot_tsne_by_role(
         coords_2d, df,
         save_path=os.path.join(RESULTS_DIR, "tsne_by_role.png"),
     )
 
-    # Plot 2 — by outcome
+    # Plot 2 - by outcome
     plot_tsne_by_outcome(
         coords_2d, df,
         save_path=os.path.join(RESULTS_DIR, "tsne_by_outcome.png"),
     )
 
-    # Plot 3 — similarity heatmap
+    # Plot 3 - similarity heatmap
     plot_similarity_heatmap(
         embeddings, df,
         save_path=os.path.join(RESULTS_DIR, "similarity_heatmap.png"),

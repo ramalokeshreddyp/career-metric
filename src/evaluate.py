@@ -176,7 +176,7 @@ def evaluate_baseline(
 
     Returns
     -------
-    dict mapping metric names → mean values over all test queries.
+    dict mapping metric names -> mean values over all test queries.
     """
     corpus_vecs = encoder.transform(train_df)
     train_ids   = train_df["student_id"].tolist()
@@ -226,7 +226,7 @@ def evaluate_model(
 
     Returns
     -------
-    dict mapping metric names → mean values over all test queries.
+    dict mapping metric names -> mean values over all test queries.
     """
     model.eval()
     model.to(DEVICE)
@@ -311,7 +311,7 @@ def show_qualitative_example(
         top5_sims  = sims[top5_idx]
 
         lines.append(separator)
-        lines.append(f"QUALITATIVE EXAMPLE — Test Profile #{idx + 1}")
+        lines.append(f"QUALITATIVE EXAMPLE - Test Profile #{idx + 1}")
         lines.append(separator)
 
         # Junior profile summary
@@ -353,9 +353,9 @@ def show_qualitative_example(
                 missing_skills.append(col.replace("_skill", "").replace("_", " ").title())
         if missing_skills:
             for skill in missing_skills:
-                lines.append(f"  ✗ {skill}")
+                lines.append(f"  FAIL {skill}")
         else:
-            lines.append("  ✓ No critical skill gaps detected vs top-3 seniors.")
+            lines.append("  OK No critical skill gaps detected vs top-3 seniors.")
 
         # Recommended path based on top seniors
         placed_top5 = top5_df[top5_df["outcome"] == "Placed"]
@@ -381,7 +381,7 @@ def show_qualitative_example(
 
     with open(QUALITATIVE_PATH, "w", encoding="utf-8") as f:
         f.write(output_text)
-    print(f"\nQualitative example saved → {QUALITATIVE_PATH}")
+    print(f"\nQualitative example saved -> {QUALITATIVE_PATH}")
 
 
 # ── Formatted comparison table ────────────────────────────────────────────────
@@ -443,7 +443,7 @@ def load_or_build_model(
               f"val_loss {checkpoint.get('val_loss', float('nan')):.4f})")
         return model, True
     else:
-        print("[evaluate] WARNING: best_model.pth not found — using untrained encoder weights.")
+        print("[evaluate] WARNING: best_model.pth not found - using untrained encoder weights.")
         return model, False
 
 
@@ -484,7 +484,7 @@ def main() -> None:
     }
     with open(EVAL_RESULTS_PATH, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"[evaluate] Results saved → {EVAL_RESULTS_PATH}")
+    print(f"[evaluate] Results saved -> {EVAL_RESULTS_PATH}")
 
     # Qualitative example
     print("\n[evaluate] Generating qualitative example …")

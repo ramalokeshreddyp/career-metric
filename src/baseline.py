@@ -192,7 +192,7 @@ def main() -> None:
     test_path = os.path.join(DATA_DIR, "test.csv")
 
     if not (os.path.exists(train_path) and os.path.exists(test_path)):
-        print("Split files not found — running split_dataset …")
+        print("Split files not found - running split_dataset …")
         train_df, val_df, test_df = split_dataset(df)
     else:
         train_df = pd.read_csv(train_path)
