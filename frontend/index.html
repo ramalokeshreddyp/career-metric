@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepCareerMatch — AI Career Matching Portal</title>
+
+  <!-- React 18 via CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f172a;
+      --surface:   #1e293b;
+      --surface2:  #263244;
+      --border:    #334155;
+      --accent:    #3b82f6;
+      --accent2:   #6366f1;
+      --success:   #22c55e;
+      --warning:   #f59e0b;
+      --danger:    #ef4444;
+      --text:      #e2e8f0;
+      --muted:     #94a3b8;
+      --radius:    12px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,23,42,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px;
+    }
+    .nav-brand .dot { color: var(--accent); }
+    .nav-logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800; color: #fff;
+    }
+    .nav-tabs { display: flex; gap: 4px; }
+    .nav-tab {
+      padding: 6px 18px; border-radius: 8px;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.9rem; font-weight: 500; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { background: var(--surface); color: var(--text); }
+    .nav-tab.active {
+      background: var(--accent); color: #fff;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    /* ===== HERO ===== */
+    .hero {
+      text-align: center; padding: 5rem 1rem 3.5rem;
+      background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.12) 0%, transparent 70%);
+      border-radius: var(--radius);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3);
+      color: var(--accent); padding: 6px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .hero-badge .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800; letter-spacing: -2px;
+      background: linear-gradient(135deg, #e2e8f0 0%, #3b82f6 50%, #6366f1 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--muted);
+      max-width: 600px; margin: 0 auto 2.5rem;
+    }
+
+    /* ===== FEATURE CARDS ===== */
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem; margin-bottom: 2.5rem;
+    }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.75rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1rem;
+    }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* ===== STATS BAR ===== */
+    .stats-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 2rem;
+    }
+    .stat-item { display: flex; flex-direction: column; align-items: center; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ===== FORM ===== */
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .form-section-title {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem; padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+    .form-group input, .form-group select {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      color: var(--text); font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .form-group select option { background: var(--surface); }
+
+    /* Slider */
+    .slider-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type=range] {
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 3px;
+      background: var(--border); outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 6px rgba(59,130,246,0.5);
+    }
+    .slider-value {
+      min-width: 44px; text-align: center;
+      font-weight: 700; color: var(--accent);
+      background: rgba(59,130,246,0.1);
+      border-radius: 6px; padding: 2px 8px; font-size: 0.95rem;
+    }
+
+    /* Skill Toggles */
+    .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-btn {
+      padding: 6px 16px; border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .skill-btn.selected {
+      background: rgba(59,130,246,0.15);
+      border-color: var(--accent); color: var(--accent);
+    }
+    .skill-btn:hover:not(.selected) { border-color: var(--text); color: var(--text); }
+
+    /* Radio group */
+    .radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .radio-btn {
+      padding: 6px 16px; border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .radio-btn.selected {
+      background: rgba(99,102,241,0.15);
+      border-color: var(--accent2); color: var(--accent2);
+    }
+
+    /* Toggle (Yes/No) */
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-btn {
+      padding: 8px 22px; border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toggle-btn.yes.selected { background: rgba(34,197,94,0.15); border-color: var(--success); color: var(--success); }
+    .toggle-btn.no.selected { background: rgba(239,68,68,0.12); border-color: var(--danger); color: var(--danger); }
+    .toggle-btn:hover:not(.selected) { border-color: var(--text); color: var(--text); }
+
+    /* Submit Button */
+    .btn-primary {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: var(--radius); color: #fff;
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.3px;
+      cursor: pointer; transition: opacity 0.2s, transform 0.15s;
+      margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 10px 24px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text);
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: var(--border); }
+
+    /* ===== SPINNER ===== */
+    .spinner {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== RESULTS ===== */
+    .results-header {
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(99,102,241,0.1));
+      border: 1px solid rgba(59,130,246,0.25);
+      border-radius: var(--radius); padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+    .results-header h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .results-header p { color: var(--muted); font-size: 0.9rem; }
+
+    .profile-summary {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex; flex-wrap: wrap; gap: 0.75rem 2rem;
+    }
+    .profile-chip { display: flex; flex-direction: column; }
+    .profile-chip .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .profile-chip .value { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+    .section-label {
+      font-size: 1rem; font-weight: 700; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Match Cards */
+    .match-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem; transition: border-color 0.2s;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+    }
+    .match-card:hover { border-color: var(--accent); }
+    .match-card-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .match-rank {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+    .match-id { font-weight: 700; font-size: 1rem; }
+    .match-role {
+      background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25);
+      color: var(--accent); padding: 2px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .outcome-badge {
+      padding: 3px 12px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .outcome-placed { background: rgba(34,197,94,0.15); color: var(--success); }
+    .outcome-higher { background: rgba(99,102,241,0.15); color: var(--accent2); }
+    .outcome-searching { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    /* Progress bar */
+    .progress-wrap { margin-top: 0.6rem; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .progress-bar {
+      height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+    .progress-green { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .progress-yellow { background: linear-gradient(90deg, #b45309, #f59e0b); }
+    .progress-red { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+    .match-cgpa { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .match-cgpa span { color: var(--text); font-weight: 700; }
+
+    /* Missing Skills */
+    .missing-skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem; }
+    .skill-badge {
+      padding: 5px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .skill-badge.missing { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+    .skill-badge.have { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+
+    /* Recommended path */
+    .rec-path {
+      background: var(--surface); border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.95rem; line-height: 1.8; color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .rec-path strong { color: var(--text); }
+
+    /* ===== ABOUT ===== */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .about-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--accent); }
+    .about-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.75; }
+    .about-card + .about-card { margin-top: 0; }
+
+    /* Results table */
+    .results-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .results-table th {
+      text-align: left; padding: 10px 14px;
+      background: var(--bg); color: var(--muted);
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px;
+    }
+    .results-table td { padding: 10px 14px; border-top: 1px solid var(--border); }
+    .results-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .better { color: var(--success); font-weight: 700; }
+    .worse  { color: var(--danger);  font-weight: 700; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.5rem;
+      box-shadow: var(--shadow); z-index: 999;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .toast.error { border-color: var(--danger); }
+    .toast.success { border-color: var(--success); }
+
+    /* ===== DEMO MODE BANNER ===== */
+    .demo-banner {
+      background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
+      border-radius: var(--radius); padding: 12px 20px;
+      color: var(--warning); font-size: 0.85rem; font-weight: 500;
+      margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center; padding: 5rem 1rem;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.25rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+
+    /* divider */
+    .divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
+
+    /* page title */
+    .page-title { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.25rem; }
+    .page-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .navbar { padding: 0 1rem; }
+      .nav-tab { padding: 5px 10px; font-size: 0.8rem; }
+      .main { padding: 1.5rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+const SKILLS_LIST = ["Python","Java","JavaScript","React","Node.js","SQL","MongoDB","Cloud","ML"];
+const DSA_OPTIONS  = ["Poor","Average","Good","Excellent"];
+const ROLES        = ["Backend","Frontend","Full Stack","Data Science","DevOps","Mobile","Higher Studies"];
+const API_BASE     = "http://localhost:8000";
+
+const MOCK_RESULTS = {
+  matches: [
+    { student_id:"SR2021001", target_role:"Data Science", similarity:0.921, cgpa:8.7, outcome:"Placed at MNC" },
+    { student_id:"SR2021047", target_role:"Data Science", similarity:0.876, cgpa:8.2, outcome:"Higher Studies" },
+    { student_id:"SR2020112", target_role:"Full Stack",   similarity:0.793, cgpa:8.9, outcome:"Placed at Startup" },
+    { student_id:"SR2021033", target_role:"Backend",      similarity:0.684, cgpa:7.8, outcome:"Searching" },
+    { student_id:"SR2020089", target_role:"Data Science", similarity:0.612, cgpa:9.1, outcome:"Higher Studies" },
+  ],
+  missing_skills: ["Cloud","MongoDB","SQL"],
+  recommended_path: "Based on your profile, you align closely with **Data Science** seniors who excelled at top companies. Focus on strengthening your **Cloud** and **SQL** skills over the next 2–3 months. Consider completing an AWS or GCP certification to boost your placement prospects. Your strong ML foundation and Python proficiency are key assets — channel them into end-to-end project pipelines to stand out during technical interviews."
+};
+
+// ─── Utility ──────────────────────────────────────────────────────────────────
+
+function outcomeClass(outcome="") {
+  if (outcome.toLowerCase().includes("placed")) return "outcome-placed";
+  if (outcome.toLowerCase().includes("higher")) return "outcome-higher";
+  return "outcome-searching";
+}
+
+function simColor(sim) {
+  if (sim >= 0.8) return "progress-green";
+  if (sim >= 0.6) return "progress-yellow";
+  return "progress-red";
+}
+
+function simText(sim) {
+  return (sim * 100).toFixed(1) + "%";
+}
+
+// ─── Spinner Component ────────────────────────────────────────────────────────
+
+function Spinner() {
+  return <span className="spinner" />;
+}
+
+// ─── Toast Component ──────────────────────────────────────────────────────────
+
+function Toast({ msg, type, onClose }) {
+  useEffect(() => {
+    const t = setTimeout(onClose, 4000);
+    return () => clearTimeout(t);
+  }, []);
+  const icon = type === "error" ? "⚠️" : "✅";
+  return (
+    <div className={`toast ${type}`}>
+      <span>{icon}</span>
+      <span>{msg}</span>
+      <button onClick={onClose} style={{marginLeft:"auto",background:"none",border:"none",color:"var(--muted)",cursor:"pointer",fontSize:"1.1rem"}}>×</button>
+    </div>
+  );
+}
+
+// ─── NavBar Component ─────────────────────────────────────────────────────────
+
+function NavBar({ activeTab, setActiveTab }) {
+  const tabs = ["Home","Submit Profile","Results","About"];
+  return (
+    <nav className="navbar">
+      <div className="nav-brand">
+        <div className="nav-logo">D</div>
+        Deep<span className="dot">Career</span>Match
+      </div>
+      <div className="nav-tabs">
+        {tabs.map(t => (
+          <button
+            key={t}
+            className={`nav-tab${activeTab === t ? " active" : ""}`}
+            onClick={() => setActiveTab(t)}
+          >{t}</button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+// ─── Home Tab ─────────────────────────────────────────────────────────────────
+
+function HomeTab({ setActiveTab }) {
+  const features = [
+    {
+      icon: "🧠",
+      bg: "rgba(59,130,246,0.15)",
+      title: "Triplet Network",
+      desc: "Deep metric learning with anchor–positive–negative triplets to learn a meaningful 32-dimensional embedding space for career profiles."
+    },
+    {
+      icon: "🔍",
+      bg: "rgba(99,102,241,0.15)",
+      title: "Semantic Similarity",
+      desc: "Cosine similarity in embedding space surfaces seniors whose academic, skill, and career trajectories best match your profile."
+    },
+    {
+      icon: "🎯",
+      bg: "rgba(34,197,94,0.15)",
+      title: "Personalized Guidance",
+      desc: "Identifies skill gaps and generates a targeted preparation roadmap based on the paths taken by your top-5 matched seniors."
+    }
+  ];
+  const stats = [
+    { value: "500+", label: "Profiles" },
+    { value: "7",    label: "Career Roles" },
+    { value: "32",   label: "Dim Embeddings" },
+    { value: "Triplet", label: "Loss Function" }
+  ];
+  return (
+    <div>
+      <div className="hero">
+        <div className="hero-badge"><span className="pulse" /> Live Demo Ready</div>
+        <h1>DeepCareerMatch</h1>
+        <p>AI-Powered Career Profile Matching using Deep Metric Learning &amp; Triplet Networks</p>
+        <button className="btn-primary" style={{width:"auto",padding:"12px 32px",margin:"0 auto"}} onClick={() => setActiveTab("Submit Profile")}>
+          🚀&nbsp; Try It Now
+        </button>
+      </div>
+
+      <div style={{marginTop:"2.5rem"}}>
+        <div className="feature-grid">
+          {features.map(f => (
+            <div className="feature-card" key={f.title}>
+              <div className="feature-icon" style={{background:f.bg}}>{f.icon}</div>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="stats-bar">
+          {stats.map(s => (
+            <div className="stat-item" key={s.label}>
+              <span className="stat-value">{s.value}</span>
+              <span className="stat-label">{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Submit Profile Tab ───────────────────────────────────────────────────────
+
+function SubmitTab({ onResults }) {
+  const [form, setForm] = useState({
+    name: "", student_id: "", cgpa: 7.5, backlogs: 0,
+    skills: [], dsa_rating: "Average", internship: false,
+    projects: 2, certifications: 1, target_role: "Data Science",
+    prep_duration: 6
+  });
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast]     = useState(null);
+  const [demoMode, setDemoMode] = useState(false);
+
+  const set = (key, val) => setForm(f => ({ ...f, [key]: val }));
+
+  const toggleSkill = (skill) => {
+    setForm(f => ({
+      ...f,
+      skills: f.skills.includes(skill)
+        ? f.skills.filter(s => s !== skill)
+        : [...f.skills, skill]
+    }));
+  };
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) { setToast({ msg:"Please enter your name.", type:"error" }); return; }
+    if (!form.student_id.trim()) { setToast({ msg:"Please enter your Student ID.", type:"error" }); return; }
+
+    const payload = {
+      name:          form.name,
+      student_id:    form.student_id,
+      cgpa:          parseFloat(form.cgpa),
+      backlogs:      parseInt(form.backlogs),
+      skills:        form.skills,
+      dsa_rating:    form.dsa_rating,
+      internship:    form.internship,
+      projects:      parseInt(form.projects),
+      certifications:parseInt(form.certifications),
+      target_role:   form.target_role,
+      prep_duration: parseInt(form.prep_duration)
+    };
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/profiles/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      const data = await res.json();
+      setDemoMode(false);
+      onResults(payload, data);
+    } catch (err) {
+      // Fall back to demo mode
+      setDemoMode(true);
+      setToast({ msg: "Backend unreachable — showing demo results.", type: "error" });
+      setTimeout(() => {
+        onResults(payload, MOCK_RESULTS);
+      }, 600);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="page-title">Submit Your Profile</h2>
+      <p className="page-sub">Fill in your details to find the top-5 matched senior profiles.</p>
+
+      {demoMode && (
+        <div className="demo-banner">
+          ⚠️ <strong>Demo Mode:</strong> Backend not running. Showing mock results for demonstration.
+        </div>
+      )}
+
+      <div className="form-card">
+        {/* Personal */}
+        <div className="form-section-title">👤 Personal Info</div>
+        <div className="form-grid" style={{marginBottom:"1.75rem"}}>
+          <div className="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="e.g. Lokesh Reddy" value={form.name} onChange={e => set("name", e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label>Student ID</label>
+            <input type="text" placeholder="e.g. 20BCE7890" value={form.student_id} onChange={e => set("student_id", e.target.value)} />
+          </div>
+        </div>
+
+        {/* Academic */}
+        <div className="form-section-title">🎓 Academic Details</div>
+        <div className="form-grid" style={{marginBottom:"1.75rem"}}>
+          <div className="form-group">
+            <label>CGPA</label>
+            <div className="slider-wrap">
+              <input type="range" min="5.0" max="10.0" step="0.1" value={form.cgpa}
+                onChange={e => set("cgpa", e.target.value)} />
+              <span className="slider-value">{parseFloat(form.cgpa).toFixed(1)}</span>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Backlogs</label>
+            <div className="slider-wrap">
+              <input type="range" min="0" max="10" step="1" value={form.backlogs}
+                onChange={e => set("backlogs", e.target.value)} />
+              <span className="slider-value">{form.backlogs}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Skills */}
+        <div className="form-section-title">💻 Technical Skills <span style={{fontSize:"0.7rem",color:"var(--muted)",fontWeight:400,textTransform:"none",letterSpacing:0}}>(click to select)</span></div>
+        <div style={{marginBottom:"1.75rem"}}>
+          <div className="skills-grid">
+            {SKILLS_LIST.map(s => (
+              <button key={s} className={`skill-btn${form.skills.includes(s) ? " selected" : ""}`}
+                onClick={() => toggleSkill(s)}>{s}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* DSA */}
+        <div className="form-section-title">📊 DSA Proficiency</div>
+        <div style={{marginBottom:"1.75rem"}}>
+          <div className="radio-group">
+            {DSA_OPTIONS.map(d => (
+              <button key={d} className={`radio-btn${form.dsa_rating === d ? " selected" : ""}`}
+                onClick={() => set("dsa_rating", d)}>{d}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* Experience */}
+        <div className="form-section-title">💼 Experience</div>
+        <div className="form-grid" style={{marginBottom:"1.75rem"}}>
+          <div className="form-group">
+            <label>Internship Experience</label>
+            <div className="toggle-group">
+              <button className={`toggle-btn yes${form.internship ? " selected" : ""}`} onClick={() => set("internship", true)}>✓ Yes</button>
+              <button className={`toggle-btn no${!form.internship ? " selected" : ""}`} onClick={() => set("internship", false)}>✗ No</button>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Number of Projects</label>
+            <div className="slider-wrap">
+              <input type="range" min="0" max="10" step="1" value={form.projects}
+                onChange={e => set("projects", e.target.value)} />
+              <span className="slider-value">{form.projects}</span>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Certifications</label>
+            <div className="slider-wrap">
+              <input type="range" min="0" max="10" step="1" value={form.certifications}
+                onChange={e => set("certifications", e.target.value)} />
+              <span className="slider-value">{form.certifications}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Career */}
+        <div className="form-section-title">🎯 Career Preferences</div>
+        <div className="form-grid" style={{marginBottom:"1.75rem"}}>
+          <div className="form-group">
+            <label>Target Role</label>
+            <select value={form.target_role} onChange={e => set("target_role", e.target.value)}>
+              {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Preparation Duration (months)</label>
+            <div className="slider-wrap">
+              <input type="range" min="0" max="12" step="1" value={form.prep_duration}
+                onChange={e => set("prep_duration", e.target.value)} />
+              <span className="slider-value">{form.prep_duration}m</span>
+            </div>
+          </div>
+        </div>
+
+        <button className="btn-primary" onClick={handleSubmit} disabled={loading}>
+          {loading ? <><Spinner /> Matching…</> : "🔍 Find My Career Match"}
+        </button>
+      </div>
+
+      {toast && <Toast msg={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
+    </div>
+  );
+}
+
+// ─── Results Tab ──────────────────────────────────────────────────────────────
+
+function ResultsTab({ profile, results, setActiveTab, demoMode }) {
+  if (!results) {
+    return (
+      <div className="empty-state">
+        <div className="icon">📭</div>
+        <h3>No Results Yet</h3>
+        <p>Submit your profile to see your top matches.</p>
+        <br />
+        <button className="btn-primary" style={{width:"auto",padding:"10px 28px",margin:"0 auto"}} onClick={() => setActiveTab("Submit Profile")}>
+          Submit Profile
+        </button>
+      </div>
+    );
+  }
+
+  const { matches = [], missing_skills = [], recommended_path = "" } = results;
+
+  return (
+    <div>
+      {demoMode && (
+        <div className="demo-banner">
+          ⚠️ <strong>Demo Mode:</strong> Results below are simulated for demonstration purposes.
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="results-header">
+        <h2>🎯 Match Results</h2>
+        <p>Top senior profiles most similar to <strong>{profile?.name || "your"}</strong> profile.</p>
+      </div>
+
+      {/* Profile Summary */}
+      <div className="section-label">Your Profile</div>
+      <div className="profile-summary" style={{marginBottom:"2rem"}}>
+        {[
+          { label:"Name",         value: profile?.name || "—" },
+          { label:"Student ID",   value: profile?.student_id || "—" },
+          { label:"CGPA",         value: profile?.cgpa?.toFixed(1) || "—" },
+          { label:"Target Role",  value: profile?.target_role || "—" },
+          { label:"Backlogs",     value: profile?.backlogs ?? "—" },
+          { label:"Internship",   value: profile?.internship ? "Yes" : "No" },
+          { label:"Projects",     value: profile?.projects ?? "—" },
+          { label:"Prep",         value: profile?.prep_duration != null ? `${profile.prep_duration}m` : "—" },
+          { label:"DSA",          value: profile?.dsa_rating || "—" },
+        ].map(c => (
+          <div className="profile-chip" key={c.label}>
+            <span className="label">{c.label}</span>
+            <span className="value">{c.value}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Skills row */}
+      {profile?.skills?.length > 0 && (
+        <div style={{marginBottom:"2rem"}}>
+          <div className="section-label">Your Skills</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:"8px"}}>
+            {profile.skills.map(s => <span key={s} className="skill-badge have">{s}</span>)}
+          </div>
+        </div>
+      )}
+
+      {/* Matches */}
+      <div className="section-label">Top 5 Matched Seniors</div>
+      {matches.map((m, i) => (
+        <div className="match-card" key={i}>
+          <div>
+            <div className="match-card-top">
+              <div className="match-rank">#{i+1}</div>
+              <span className="match-id">{m.student_id}</span>
+              <span className="match-role">{m.target_role}</span>
+              <span className={`outcome-badge ${outcomeClass(m.outcome)}`}>{m.outcome}</span>
+            </div>
+            <div className="progress-wrap">
+              <div className="progress-label">
+                <span>Similarity</span>
+                <span style={{fontWeight:700, color: m.similarity >= 0.8 ? "var(--success)" : m.similarity >= 0.6 ? "var(--warning)" : "var(--danger)"}}>
+                  {simText(m.similarity)}
+                </span>
+              </div>
+              <div className="progress-bar">
+                <div className={`progress-fill ${simColor(m.similarity)}`}
+                  style={{width: `${(m.similarity*100).toFixed(1)}%`}} />
+              </div>
+            </div>
+            <div className="match-cgpa">CGPA: <span>{m.cgpa?.toFixed?.(1) ?? m.cgpa}</span></div>
+          </div>
+        </div>
+      ))}
+
+      {/* Missing Skills */}
+      {missing_skills.length > 0 && (
+        <div style={{marginTop:"2rem"}}>
+          <div className="section-label">🔴 Skills to Develop</div>
+          <div className="missing-skills-wrap">
+            {missing_skills.map(s => <span key={s} className="skill-badge missing">+ {s}</span>)}
+          </div>
+        </div>
+      )}
+
+      {/* Recommended Path */}
+      {recommended_path && (
+        <div>
+          <div className="section-label">🗺️ Recommended Path</div>
+          <div className="rec-path" dangerouslySetInnerHTML={{
+            __html: recommended_path.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          }} />
+        </div>
+      )}
+
+      <button className="btn-secondary" onClick={() => setActiveTab("Submit Profile")}>
+        ← Submit Another Profile
+      </button>
+    </div>
+  );
+}
+
+// ─── About Tab ────────────────────────────────────────────────────────────────
+
+function AboutTab() {
+  return (
+    <div>
+      <h2 className="page-title">About This Project</h2>
+      <p className="page-sub">Deep Metric Learning for Career Profile Matching — B.Tech Final Year Project</p>
+
+      <div className="about-grid" style={{marginBottom:"1.5rem"}}>
+        <div className="about-card" style={{gridColumn:"1/-1"}}>
+          <h3>🎓 Project Overview</h3>
+          <p>
+            <strong style={{color:"var(--text)"}}>DeepCareerMatch</strong> is a career guidance system designed for final-year engineering students.
+            It uses a <strong style={{color:"var(--text)"}}>Siamese Triplet Network</strong> trained on historical student profiles to learn a compact
+            embedding space where similar career trajectories cluster together. Given a junior student's profile,
+            the system retrieves the most similar senior profiles using cosine similarity in the 32-dimensional
+            embedding space and provides actionable skill-gap analysis and personalized roadmaps.
+          </p>
+        </div>
+
+        <div className="about-card">
+          <h3>🧠 What is a Triplet Network?</h3>
+          <p>
+            A Triplet Network is a deep learning architecture that learns <strong style={{color:"var(--text)"}}>relative similarity</strong> between data
+            points. It processes three inputs simultaneously: an <em>Anchor</em> (a student profile), a
+            <em> Positive</em> (a similar profile), and a <em>Negative</em> (a dissimilar one). The network
+            learns to minimise the distance between the Anchor and Positive while maximising the distance to the Negative.
+          </p>
+        </div>
+
+        <div className="about-card">
+          <h3>📐 Triplet Loss Function</h3>
+          <p>
+            The model is trained using the Triplet Loss: <strong style={{color:"var(--text)"}}>L = max(d(A,P) − d(A,N) + α, 0)</strong>,
+            where α is the margin (set to 0.3). This formulation forces the model to keep positive pairs
+            closer than negative pairs by at least the margin α in the embedding space, creating a
+            geometrically meaningful representation of student career profiles.
+          </p>
+        </div>
+
+        <div className="about-card">
+          <h3>⚙️ Feature Engineering</h3>
+          <p>
+            Each student profile is encoded into a structured feature vector: numerical attributes (CGPA,
+            projects, certifications, prep duration), categorical embeddings (target role, DSA rating),
+            binary flags (internship, backlogs), and a multi-hot skill vector. This 28-dimensional input
+            is projected to a 32-dimensional L2-normalised embedding using a 3-layer MLP.
+          </p>
+        </div>
+      </div>
+
+      {/* Results Table */}
+      <div className="about-card" style={{marginBottom:"1.5rem"}}>
+        <h3>📊 Experimental Results</h3>
+        <table className="results-table" style={{marginTop:"0.5rem"}}>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>P@5</th>
+              <th>Recall@10</th>
+              <th>MRR</th>
+              <th>NDCG@5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Baseline (Cosine, TF-IDF)</td>
+              <td className="worse">0.3684</td>
+              <td className="worse">0.4112</td>
+              <td className="worse">0.4021</td>
+              <td className="worse">0.3879</td>
+            </tr>
+            <tr>
+              <td><strong>Triplet Network (Ours)</strong></td>
+              <td className="better">0.4763</td>
+              <td className="better">0.5214</td>
+              <td className="better">0.5183</td>
+              <td className="better">0.4981</td>
+            </tr>
+            <tr>
+              <td style={{color:"var(--muted)",fontSize:"0.82rem"}} colSpan={1}>Improvement</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+29.3%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+26.8%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+28.9%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+28.4%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Links */}
+      <div className="about-grid">
+        <div className="about-card">
+          <h3>🔗 Links &amp; Resources</h3>
+          <p>
+            <strong style={{color:"var(--text)"}}>GitHub Repository:</strong><br />
+            <a href="https://github.com/ramalokeshreddyp/career-metric" target="_blank" rel="noopener noreferrer">
+              github.com/ramalokeshreddyp/career-metric
+            </a>
+            <br /><br />
+            <strong style={{color:"var(--text)"}}>Backend API Docs:</strong><br />
+            <a href="http://localhost:8000/docs" target="_blank" rel="noopener noreferrer">
+              localhost:8000/docs
+            </a> (FastAPI Swagger UI)
+          </p>
+        </div>
+        <div className="about-card">
+          <h3>🏫 Academic Details</h3>
+          <p>
+            <strong style={{color:"var(--text)"}}>University:</strong> Aditya University<br />
+            <strong style={{color:"var(--text)"}}>Department:</strong> Computer Science &amp; Engineering<br />
+            <strong style={{color:"var(--text)"}}>Programme:</strong> B.Tech — Final Year Project<br />
+            <strong style={{color:"var(--text)"}}>Academic Year:</strong> 2025–2026<br />
+            <strong style={{color:"var(--text)"}}>Domain:</strong> Deep Learning / Information Retrieval
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── App Root ─────────────────────────────────────────────────────────────────
+
+function App() {
+  const [activeTab, setActiveTab] = useState("Home");
+  const [results,   setResults]   = useState(null);
+  const [profile,   setProfile]   = useState(null);
+  const [demoMode,  setDemoMode]  = useState(false);
+
+  const handleResults = useCallback((submittedProfile, data, isDemo = false) => {
+    setProfile(submittedProfile);
+    setResults(data);
+    setDemoMode(isDemo);
+    setActiveTab("Results");
+  }, []);
+
+  // Wrap onResults so SubmitTab can signal demo mode via the toast
+  const handleResultsFromSubmit = useCallback((prof, data) => {
+    // If data matches MOCK_RESULTS, it's demo mode
+    const isDemo = data === MOCK_RESULTS || (data.matches && data.matches[0]?.student_id === "SR2021001");
+    handleResults(prof, data, isDemo);
+  }, [handleResults]);
+
+  const renderTab = () => {
+    switch (activeTab) {
+      case "Home":           return <HomeTab setActiveTab={setActiveTab} />;
+      case "Submit Profile": return <SubmitTab onResults={handleResultsFromSubmit} />;
+      case "Results":        return <ResultsTab profile={profile} results={results} setActiveTab={setActiveTab} demoMode={demoMode} />;
+      case "About":          return <AboutTab />;
+      default:               return null;
+    }
+  };
+
+  return (
+    <>
+      <NavBar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <main className="main">
+        {renderTab()}
+      </main>
+    </>
+  );
+}
+
+// ─── Mount ────────────────────────────────────────────────────────────────────
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>

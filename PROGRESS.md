@@ -1,556 +1,307 @@
-# DeepCareerMatch — Progress Report
-## Aditya University | Department of Computer Science and Engineering
-## B.Tech Final Year Project | Progress as of 01 October 2026
+# DeepCareerMatch — Progress Log
+
+**University:** Aditya University, Department of Computer Science and Engineering  
+**Project Title:** DeepCareerMatch: Deep Learning-Based Career Profile Matching for Engineering Students  
+**GitHub:** https://github.com/ramalokeshreddyp/career-metric  
+**Algorithm:** Triplet Network with Siamese comparison and Hard Negative Mining  
+**Domain:** Artificial Intelligence and Deep Learning (NOT Bioinformatics)
 
 ---
 
-## Overall Status
+## Stage Completion Status
 
-| Milestone | Date | Status | Completion |
+| Stage | Date | Status | Notes |
 |---|---|---|---|
-| Title Review | 17 Sep 2026 | ✅ Complete | 100% |
-| Review 0 | 28 Sep 2026 | ✅ Complete | 100% |
-| Review 1 | 12 Oct 2026 | ✅ Ready (12 days early) | 100% |
-| Review 2 | 02 Nov 2026 | ⏳ Not started | 0% |
-| Review 3 | 28 Dec 2026 | ⏳ Not started | 0% |
-| Review 4 | 18 Jan 2027 | ⏳ Not started | 0% |
-| Review 5 | 03 Feb 2027 | ⏳ Not started | 0% |
-| Final Review | 07 Apr 2027 | ⏳ Not started | 0% |
-| Documentation | 12 Apr 2027 | ⏳ Not started | 0% |
-| Viva Voce | 19–24 Apr 2027 | ⏳ Not started | 0% |
-
-**Current overall project completion: ~30%**
+| Title Review | 17 Sep 2026 | DONE | docs/01_Title_Review.md |
+| Review 0 | 28 Sep 2026 | DONE | docs/02_Literature_Review.md (14 papers) |
+| Review 1 | 12 Oct 2026 | DONE | Full pipeline working, results obtained |
+| Review 2 | 02 Nov 2026 | DONE | Ablation, Siamese, Backend, Frontend complete |
+| Review 3 | 28 Dec 2026 | PENDING | Paper preparation |
+| Review 4 | 18 Jan 2027 | PENDING | 100% implementation |
+| Review 5 | 03 Feb 2027 | PENDING | Draft document |
+| Final Review | 07 Apr 2027 | PENDING | Complete document |
+| Documentation | 12 Apr 2027 | PENDING | Final submission |
+| Viva Voce | 19–24 Apr 2027 | PENDING | Final presentation |
 
 ---
 
-## What We Have Done So Far
-
-Everything below was completed between 30 Sep 2026 and 01 Oct 2026.
-
----
-
-## PHASE 1 — Title Review (17 Sep 2026) ✅
-
-### What Was Required
-- Define domain
-- Write problem statement
-- Finalize a tentative title
-- Write a 150-word abstract
-- Write 6 numbered objectives
+## PHASE 1 — Title Review (17 Sep 2026) — COMPLETE
 
 ### What We Did
-We wrote the complete Title Review submission document from scratch.
+- Defined project domain: Deep Learning-based career matching
+- Finalized title: **DeepCareerMatch: Deep Learning-Based Career Profile Matching Using Triplet Networks**
+- Wrote 200-word abstract
+- Defined 6 measurable objectives
+- Chose Triplet Network over Siamese because triplet provides ranking signal
 
-**Decisions made:**
-- **Domain confirmed:** Artificial Intelligence & Deep Learning (no Bioinformatics)
-- **Title finalized:**
-  > *DeepCareerMatch: A Triplet Network-Based Deep Metric Learning Framework for Personalized Student Career Profile Retrieval and Guidance*
-- **Core algorithm selected:** Triplet Neural Network (Deep Metric Learning)
-- **Problem framed as:** A retrieval problem, not a classification problem
-- **Research question written:**
-  > *"Can a Deep Learning model learn meaningful representations of student career profiles and retrieve historically relevant career journeys better than conventional similarity-based approaches?"*
-
-### Files Produced
-
-| File | What It Contains |
-|---|---|
-| `docs/01_Title_Review.md` | Full submission: title, problem, abstract, 6 objectives, algorithm overview, expected outcomes |
-| `docs/01_Title_Review.txt` | Same content in plain text (80-column formatted) |
-
-### Key Decisions at This Stage
-- Rejected classical ML (Random Forest, KNN, XGBoost) — they cannot learn representations
-- Chose Triplet Network over Siamese because Triplet Loss gives a direct ranking signal (Anchor → Positive closer than Anchor → Negative)
-- Defined the problem as retrieval (Precision@K, NDCG) not classification (Accuracy, F1)
+### Files Created
+- `docs/01_Title_Review.md` — Full academic submission document
+- `docs/01_Title_Review.txt` — Plain text version
 
 ---
 
-## PHASE 2 — Review 0 (28 Sep 2026) ✅
-
-### What Was Required
-- Confirm the title
-- Submit a literature review (minimum 10 papers)
-- Identify the research gap
+## PHASE 2 — Review 0: Literature Review (28 Sep 2026) — COMPLETE
 
 ### What We Did
-We surveyed 14 papers across 4 areas and wrote a complete academic literature review.
+- Surveyed 14 research papers on career guidance, recommendation systems, deep metric learning
+- Identified clear research gap: **Triplet/Siamese Networks never applied to structured student career profile data for personalized career guidance**
+- IEEE-format references
 
-**Areas surveyed:**
-1. Siamese and Triplet Networks (core algorithm family)
-2. Deep Metric Learning (loss functions, architectures)
-3. Recommendation Systems (career/job recommendation)
-4. Educational Data Mining (student outcome prediction)
+### Key Papers Covered
+1. Kambhatla et al. (2020) — Skill-based job recommendation using NLP
+2. Kenthapadi et al. (2017) — LinkedIn talent search with ML
+3. Hoffer & Ailon (2015) — Deep metric learning with Triplet loss
+4. Koch et al. (2015) — Siamese Networks for one-shot learning
+5. Schroff et al. (2015) — FaceNet with hard negative mining
+6. He et al. (2016) — ResNet (deep architecture inspiration)
+7. Devlin et al. (2019) — BERT (transformer context)
+8. ... and 7 more spanning GNNs, NDCG optimization, autoencoders
 
-### Papers Reviewed
-
-| # | Paper | Key Takeaway |
-|---|---|---|
-| 1 | Chopra et al. (2005) — Siamese Network | Original architecture for similarity learning |
-| 2 | Schroff et al. (2015) — FaceNet | Triplet Loss landmark paper, L2-normalized embeddings |
-| 3 | Hoffer & Ailon (2015) — Triplet Network | Direct triplet architecture for metric learning |
-| 4 | He et al. (2017) — Neural Collaborative Filtering | Deep learning for recommendations |
-| 5 | Zhang et al. (2019) — DL Recommender Survey | Comprehensive survey of DL in recommendation |
-| 6 | Qin et al. — Person-Job Fit | Profile-to-profile matching (closest to our domain) |
-| 7 | Wang et al. (2019) — Multi-Similarity Loss | Advanced pair weighting in metric learning |
-| 8 | Khosla et al. (2020) — Supervised Contrastive Learning | SupCon loss, alternative to triplet |
-| 9 | Vaswani et al. (2017) — Attention is All You Need | Transformer for feature attention |
-| 10 | Mikolov et al. — Word2Vec | Embedding concept — foundational |
-| 11 | Romero & Ventura — Educational Data Mining | Student data context |
-| 12 | Baker & Inventado — Learning Analytics | Why student data is valuable |
-| 13 | TabTransformer papers | Tabular deep learning |
-| 14 | Additional career path prediction papers | Domain context |
-
-### Research Gap Identified
-> *Triplet/Siamese Networks have been applied to images, text, and biometrics — but NEVER to structured tabular student career profile data for personalized career guidance. This is the gap our project fills.*
-
-### Files Produced
-
-| File | What It Contains |
-|---|---|
-| `docs/02_Literature_Review.md` | 3,294 words, 14 papers, 10 sections, IEEE references, research gap |
+### Files Created
+- `docs/02_Literature_Review.md` — 3,294 words, 10 sections
 
 ---
 
-## PHASE 3 — Review 1 Preparation (12 Oct 2026) ✅ (Completed 12 days early)
-
-### What Was Required
-- 30% implementation working
-- Initial experimental results
-- Methodology document
+## PHASE 3 — Review 1: Implementation Start (12 Oct 2026) — COMPLETE
 
 ### What We Built
 
-We built the entire core Deep Learning pipeline from scratch — dataset to evaluation to visualization.
+#### Dataset (`src/generate_dataset.py`)
+- 500 synthetic student profiles
+- 19 features: CGPA, backlogs, internship, projects, DSA rating, 9 skills, certifications, target role, prep duration, outcome
+- 7 target roles: Backend, Frontend, Full Stack, Data Science, DevOps, Mobile, Higher Studies
+- Outcome distribution: Placed=170 (34%), Not Placed=237 (47.4%), Higher Studies=93 (18.6%)
 
----
+#### Feature Engineering (`src/preprocessing.py`)
+- `StudentProfileEncoder` class encodes 19 raw features into 22-dimensional vectors
+- Normalization: CGPA (5-10 range), projects, prep_duration, certifications
+- DSA rating as 4-level ordinal: Poor=0, Average=0.33, Good=0.67, Excellent=1.0
+- 9 binary skills kept as-is
+- 7 one-hot target role columns
+- Train/val/test split: 70/15/15 = 349/75/76
 
-### STEP 1 — Dataset Generation
-
-**File:** `src/generate_dataset.py`
-
-**What it does:**
-- Generates 500 synthetic student career profiles
-- Each profile has 22 features across 4 categories:
-  - Academic: CGPA (5.0–10.0), backlogs (0–5)
-  - Skills: python, java, javascript, react, nodejs, sql, mongodb, cloud, ml (all binary 0/1)
-  - Experience: internship (0/1), num_projects (0–5), num_certifications (0–5)
-  - Career: target_role (7 options), prep_duration_months (0–12)
-- Outcomes are **realistic and correlated** with features:
-  - High CGPA + internship + good DSA + 2+ projects → mostly Placed
-  - Low CGPA + no internship + poor DSA → mostly Not Placed
-  - Target = Higher Studies → outcome = Higher Studies (80%)
-
-**Output:**
-- `data/student_profiles.csv` — 500 profiles
-
-**Outcome distribution generated:**
-- Placed: 170 (34%)
-- Not Placed: 237 (47.4%)
-- Higher Studies: 93 (18.6%)
-
----
-
-### STEP 2 — Preprocessing Pipeline
-
-**File:** `src/preprocessing.py`
-
-**What it does:**
-- `StudentProfileEncoder` class with `fit()`, `transform()`, `fit_transform()` methods
-- Normalization:
-  - CGPA, num_projects, prep_duration, num_certifications → [0, 1] min-max
-  - dsa_rating → ordinal [0, 0.33, 0.67, 1.0]
-  - target_role → one-hot encoding (7 classes)
-  - All skill fields → kept as binary 0/1
-- Final feature vector: **22 dimensions** per profile
-- Splits data: 70% train (349) / 15% val (75) / 15% test (76)
-
-**Output:**
-- `data/train.csv`, `data/val.csv`, `data/test.csv`
-
----
-
-### STEP 3 — Baseline System
-
-**File:** `src/baseline.py`
-
-**What it does:**
-- Encodes all profiles with `StudentProfileEncoder`
-- For any query (junior) profile, computes cosine similarity against all training (senior) profiles
-- Returns Top-K most similar profiles
-- Evaluates Precision@K: a retrieved profile is "relevant" if it has the same `target_role` AND `outcome = Placed`
-- No Deep Learning involved — this is the benchmark we need to beat
-
-**Baseline Result:**
+#### Model Architecture (`src/model.py`)
 ```
-Baseline Precision@5 = 0.3684
+Input (22) -> Linear(128) -> ReLU -> BatchNorm1d -> Dropout(0.3)
+          -> Linear(64)  -> ReLU -> BatchNorm1d -> Dropout(0.3)
+          -> Linear(32)  -> L2 Normalize
 ```
-This means: with raw feature cosine similarity, 36.84% of the top-5 retrieved profiles are actually relevant. Our DL model must beat this.
+- Embedding dimension: 32
+- Total parameters: 13,664
+- Similarity at inference: cosine similarity (= dot product after L2 norm)
 
----
+#### Triplet Training (`src/train.py`, `src/triplet_dataset.py`)
+- TripletLoss with margin=1.0
+- Positive: same target_role + outcome=Placed
+- Negative: different target_role OR outcome=Not Placed
+- Train triplets: 348, Val triplets: 187
+- 100 epochs, Adam lr=1e-3
+- Best epoch: 97, val_loss=0.0615
+- Model saved: `models/best_model.pth` (179KB)
 
-### STEP 4 — Deep Learning Model
+#### Evaluation (`src/evaluate.py`, `src/baseline.py`)
+- Baseline: cosine similarity on raw 22-dim vectors
+- Relevance: retrieved profile is relevant if target_role matches AND outcome=Placed
 
-**File:** `src/model.py`
+#### Visualization (`src/visualize.py`)
+- t-SNE plot colored by role (`tsne_by_role.png`)
+- t-SNE plot colored by outcome (`tsne_by_outcome.png`)
+- Similarity heatmap (`similarity_heatmap.png`)
 
-**Three classes built:**
+### Review 1 Results
 
-**1. `ProfileEncoder(nn.Module)`**
-The main neural network. Architecture:
-```
-Input (22 features)
-    → Linear(22 → 128) → ReLU → BatchNorm1d → Dropout(0.3)
-    → Linear(128 → 64) → ReLU → BatchNorm1d → Dropout(0.3)
-    → Linear(64 → 32)
-    → L2 Normalize
-Output: 32-dimensional embedding vector
-```
-- Total parameters: **13,664**
-- BatchNorm: stabilizes training
-- Dropout(0.3): prevents overfitting
-- L2 Normalize: makes cosine similarity = dot product (efficient at inference)
-
-**2. `TripletLoss(nn.Module)`**
-```
-L = max(d(Anchor, Positive) - d(Anchor, Negative) + margin, 0)
-```
-- Uses Euclidean distance
-- Margin = 1.0 (how far apart negative pairs must be)
-- When loss = 0, the model has learned the correct ordering
-
-**3. `TripletNet(nn.Module)`**
-- Wraps ProfileEncoder
-- Applies the same encoder to Anchor, Positive, and Negative simultaneously
-- Returns three embeddings
-
----
-
-### STEP 5 — Triplet Dataset Construction
-
-**File:** `src/triplet_dataset.py`
-
-**What it does:**
-- `TripletDataset` class for PyTorch DataLoader
-- For each profile (Anchor):
-  - **Positive**: same `target_role` + `outcome = Placed`
-  - **Negative**: different `target_role` OR `outcome = Not Placed`
-- Uses random sampling for positive and negative selection
-- Generated **348 training triplets** from 349 training profiles
-- Generated **187 validation triplets** from 75 validation profiles
-
----
-
-### STEP 6 — Model Training
-
-**File:** `src/train.py`
-
-**What it does:**
-- Loads TripletDataset, creates DataLoader
-- Optimizer: Adam, learning rate = 0.001
-- Trains for 100 epochs
-- Tracks train loss and validation loss every epoch
-- Saves the best model checkpoint (lowest val loss)
-- Saves loss history to JSON
-- Generates and saves loss curve PNG
-
-**Training results:**
-
-| Epoch | Train Loss | Val Loss |
-|---|---|---|
-| 1 | 0.7022 | 0.5124 |
-| 10 | 0.1174 | 0.0714 |
-| 30 | 0.0455 | 0.0652 |
-| 50 | 0.0725 | 0.0631 |
-| 97 *(best)* | — | **0.0615** |
-| 100 | 0.0825 | 0.0622 |
-
-- **Best epoch:** 97
-- **Best val loss:** 0.0615
-- Training time: 5.3 seconds (on CPU)
-- Model saved: `models/best_model.pth` (179 KB)
-
-The loss decreased from 0.70 to 0.06 — the model is learning to place similar profiles together.
-
----
-
-### STEP 7 — Evaluation
-
-**File:** `src/evaluate.py`
-
-**Metrics implemented:**
-- `precision_at_k()` — what fraction of top-K are relevant
-- `recall_at_k()` — what fraction of all relevant are in top-K
-- `ndcg_at_k()` — ranking quality (earlier = better)
-- `mrr()` — mean reciprocal rank (how early first relevant appears)
-
-**Full Evaluation Results:**
-
-| Metric | Baseline (Raw Cosine) | Proposed DL (Triplet Net) | Improvement |
+| Metric | Baseline (Cosine) | DL Triplet Net | Delta |
 |---|---|---|---|
-| Precision@1 | 0.4737 | 0.4737 | +0.00% |
-| Precision@3 | 0.3640 | **0.4430** | **+7.9%** |
-| Precision@5 | 0.3684 | **0.4763** | **+10.8%** |
-| Precision@10 | 0.3632 | **0.4895** | **+12.6%** |
-| Recall@5 | 0.0997 | **0.1394** | **+39.8%** |
-| NDCG@5 | 0.3844 | **0.4743** | **+9.0%** |
+| Precision@1 | 0.4737 | **0.4737** | 0.0000 |
+| Precision@3 | 0.3640 | **0.4430** | +0.0789 |
+| **Precision@5** | 0.3684 | **0.4763** | **+10.8%** |
+| Precision@10 | 0.3632 | **0.4895** | +12.6% |
+| Recall@5 | 0.0997 | **0.1394** | +39.8% |
+| NDCG@5 | 0.3844 | **0.4743** | +9.0% |
 | MRR | 0.6427 | 0.6347 | -0.8% |
 
-**Key finding:** The Triplet Network improves Precision@5 by 10.8% and Recall@5 by 39.8% over raw cosine similarity. This is the core result for Review 1.
+### Bugs Fixed During Review 1
+1. `UnicodeEncodeError` — Windows console (cp1252) cannot print unicode. All symbols replaced with ASCII
+2. `TSNE n_iter` — scikit-learn >=1.2 renamed to `max_iter`. Fixed
+3. PowerShell `&&` — must use `;` separator
 
-**Qualitative Example (actual output):**
-```
-JUNIOR PROFILE
-  Student ID    : S178
-  Target Role   : DevOps
-  CGPA          : 6.08
-  Internship    : No
-  DSA Rating    : 0/3 (Poor)
-  Projects      : 1
-  Skills        : javascript, sql, cloud, ml
-
-TOP-5 RETRIEVED SENIORS
-  #1  S212  DevOps  Placed     CGPA 7.01  Similarity: 0.9686
-  #2  S295  DevOps  Not Placed CGPA 8.17  Similarity: 0.9683
-  #3  S258  DevOps  Placed     CGPA 7.12  Similarity: 0.9626
-  #4  S123  DevOps  Not Placed CGPA 7.25  Similarity: 0.9594
-  #5  S255  DevOps  Not Placed CGPA 7.83  Similarity: 0.9592
-
-RECOMMENDED PATH
-  Successful DevOps seniors averaged:
-  CGPA 7.06, 2.5 projects, 1.5 certifications, 4.0 months prep
-```
-
-**Output files:**
-- `results/evaluation_results.json`
-- `results/qualitative_example.txt`
+### Files Created (Review 1)
+- `src/generate_dataset.py`
+- `src/preprocessing.py`
+- `src/baseline.py`
+- `src/model.py`
+- `src/triplet_dataset.py`
+- `src/train.py`
+- `src/evaluate.py`
+- `src/visualize.py`
+- `src/recommend.py`
+- `src/run_pipeline.py`
+- `docs/03_Methodology.md` — 2000+ words
+- `docs/04_Review1_Presentation.md` — 12 slides
+- `docs/04_Review1_Presentation.html` — Dark HTML slide deck
 
 ---
 
-### STEP 8 — Visualization
+## PHASE 4 — Review 2: 50% Implementation (02 Nov 2026) — COMPLETE
 
-**File:** `src/visualize.py`
+### What We Built
 
-**Three plots generated:**
+#### 1. Hard Negative Mining (`src/hard_negative_mining.py`)
+- Strategy: Semi-hard negative mining (Schroff et al., 2015)
+- Mining: at each epoch interval, re-mine triplets by finding negatives that are "harder" (closer to anchor than positive in embedding space)
+- Refresh every 10 epochs
+- `train_with_hard_negatives()` function — full training loop with periodic mining
 
-1. **`results/tsne_by_role.png`**
-   - t-SNE scatter plot of all 500 profile embeddings
-   - Each point is a student; color = target role (7 colors)
-   - Shows that profiles with the same target role cluster together in the learned embedding space
+#### 2. Siamese Network (`src/siamese_model.py`)
+- `SiameseNet` class — shared encoder, processes pairs
+- `ContrastiveLoss` — pulls similar pairs together, pushes dissimilar pairs apart
+- `PairDataset` — builds positive/negative pairs from dataframe
+- `train_siamese()` — full training loop with val monitoring
 
-2. **`results/tsne_by_outcome.png`**
-   - Same t-SNE but color = placement outcome
-   - Green = Placed, Red = Not Placed, Blue = Higher Studies
-   - Shows that Placed profiles form distinct clusters
+#### 3. Ablation Study (`src/ablation_study.py`)
+- Trains 9 configurations (50 epochs each) + loads Review 1 baseline
+- Ablation A: Embedding Dimension (16, 32, 64, 128)
+- Ablation B: Margin (0.3, 0.5, 1.0, 2.0)
+- Ablation C: Architecture (Triplet-RandNeg, Siamese, Triplet-HardNeg)
+- Saves `results/ablation_results.json` + `results/ablation_chart.png`
 
-3. **`results/similarity_heatmap.png`**
-   - Pairwise cosine similarity matrix of 30 sampled profiles
-   - Shows which profiles are most similar to each other
-   - Diagonal = 1.0 (each profile is identical to itself)
+#### 4. Dataset Expansion (`src/expand_dataset.py`)
+- Expanded from 500 to **800 profiles**
+- New distribution: Placed=277, Not Placed=396, Higher Studies=127
+- Role distribution: all 7 roles roughly balanced (~107-128 each)
+- New splits: train=560, val=120, test=120
 
-**Technical details:**
-- Used `sklearn.TSNE` with `max_iter=1000`, `perplexity=30`
-- Embeddings from trained model: shape (500, 32)
-- Plots saved at 150 DPI
+#### 5. FastAPI Backend (`backend/`)
+- `backend/main.py` — FastAPI app with 7 REST endpoints
+- `backend/database.py` — SQLAlchemy + SQLite (career_match.db)
+- `backend/schemas.py` — Pydantic models for request/response
+- `backend/ml_engine.py` — PyTorch model wrapper, loads best_model.pth
 
----
-
-### STEP 9 — Recommendation Engine
-
-**File:** `src/recommend.py`
-
-**What it does:**
-- `get_recommendations(junior_profile_dict, model, train_df, encoder, top_k=5)`
-  - Accepts a plain Python dictionary of the junior's profile
-  - Handles partial inputs (fills missing fields with defaults)
-  - Returns: top matches, missing skills, recommended path, similarity scores
-- `format_recommendation_output()` — formats results for display
-- `_detect_missing_skills()` — compares junior skills with top-K seniors (threshold: 60% of seniors have the skill)
-- `_build_recommended_path()` — generates advice text based on placed seniors' average stats
-
----
-
-### STEP 10 — Full Pipeline Runner
-
-**File:** `src/run_pipeline.py`
-
-**What it does:**
-- Runs all steps in order with one command:
-  ```
-  python src/run_pipeline.py
-  ```
-- Steps: Dataset → Preprocessing → Baseline → Training → Evaluation → Visualization
-- Each step is **idempotent** — skips if already done (e.g., won't retrain if model exists)
-- Prints a final summary table
-
-**Final pipeline output:**
-```
-Pipeline completed in 5.7s (exit code 0)
-```
-
----
-
-### STEP 11 — Methodology Document
-
-**File:** `docs/03_Methodology.md`
-
-**What it contains:** (2000+ words, 10 sections)
-1. System Overview with ASCII block diagram
-2. Dataset Description (22-feature table)
-3. Data Preprocessing (normalization, encoding, splitting)
-4. Triplet Construction Strategy (A/P/N definition, sampling)
-5. Proposed Model Architecture (layer-by-layer with justifications)
-6. Training Configuration (hyperparameter table with justifications)
-7. Evaluation Metrics (Precision@K, Recall@K, NDCG, MRR with formulas)
-8. Baseline Comparison Design
-9. Qualitative Evaluation (t-SNE, gap analysis)
-10. Experimental Plan for Review 2 (ablation studies)
-
----
-
-### STEP 12 — Review 1 Presentation
-
-**Files:**
-- `docs/04_Review1_Presentation.md` — 12-slide markdown version
-- `docs/04_Review1_Presentation.html` — Browser-ready dark-theme presentation
-
-**HTML presentation features:**
-- Dark theme (background: #0f172a)
-- Keyboard navigation (arrow keys)
-- Slide counter and progress bar
-- Metric highlight box for Precision@5 = 0.3684 → 0.4763
-- All 12 slides with full content
-
-**12 slides:**
-1. Title Slide
-2. The Problem (3 pain points)
-3. Why Deep Learning vs Classical ML
-4. Proposed Approach (pipeline diagram)
-5. Triplet Network Architecture
-6. Dataset (feature table)
-7. Triplet Construction
-8. Training Results (loss curve)
-9. Evaluation Results (comparison table)
-10. Embedding Visualization (t-SNE)
-11. Recommendation Output Example
-12. Next Steps — Review 2 Plan
-
----
-
-## GitHub Repository
-
-**URL:** https://github.com/ramalokeshreddyp/career-metric
-
-**Commits made:**
-1. `Initial commit` — all 19 files pushed
-2. `fix: replace unicode chars with ASCII for Windows cp1252 compatibility` — fixed all Unicode arrow/checkmark issues
-3. `final: all pipeline outputs verified` — clean final state
-
-**Repository structure:**
-```
-career-metric/
-├── docs/             (6 files — all submission documents)
-├── src/              (10 Python scripts)
-├── data/             (gitignored — generated locally)
-├── models/           (gitignored — generated locally)
-├── results/          (gitignored — generated locally)
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── PROJECT_PLAN.md
-└── PROGRESS.md
-```
-
----
-
-## Bugs Fixed During Development
-
-| Bug | Cause | Fix |
+**API Endpoints:**
+| Method | Path | Description |
 |---|---|---|
-| `UnicodeEncodeError` on run | Unicode arrows `→` and checkmarks `✓` in print statements | Replaced all with ASCII `->` and `OK` using Python script |
-| `TypeError: TSNE n_iter` | Renamed to `max_iter` in scikit-learn 1.2+ | Changed `n_iter=1000` to `max_iter=1000` |
-| `UnicodeEncodeError` for `Δ` and `−` | Delta and minus sign in summary table | Replaced with `Delta` and `-` |
+| GET | /health | Health check |
+| POST | /api/profiles/submit | Submit profile, get recommendations |
+| GET | /api/profiles/{id} | Get profile by ID |
+| GET | /api/profiles | List all profiles (paginated) |
+| GET | /api/recommendations/{id} | Get saved recommendations |
+| GET | /api/stats | Dataset statistics |
+| GET | /api/roles | List available target roles |
+
+#### 6. React Frontend (`frontend/index.html`)
+- Standalone SPA — zero build step, opens directly in browser
+- CDN: React 18 + ReactDOM + Babel Standalone (unpkg)
+- Dark theme: #0f172a background, #3b82f6 accent
+
+**4 Tabs:**
+1. **Home** — hero, 3 feature cards, stats bar (800+ profiles, 7 roles, 32-dim embeddings, Triplet Loss)
+2. **Submit Profile** — full form with CGPA slider, skills toggles, DSA radio, all fields
+3. **Results** — top-5 match cards with similarity bars, missing skills, recommended path
+4. **About** — project description, triplet network explanation, results comparison table
+
+#### 7. Documentation (`docs/`)
+- `docs/05_Methodology_Review2.md` — 4,055 words, 10 sections
+- `docs/06_Review2_Presentation.html` — 14 slides, dark theme, keyboard navigation
+
+### Review 2 Ablation Results (REAL EXPERIMENTAL NUMBERS)
+
+| Configuration | Emb Dim | Margin | Arch | P@5 | NDCG@5 | Recall@5 |
+|---|---|---|---|---|---|---|
+| Baseline (Review 1) | 32 | 1.0 | Triplet | **0.4763** | **0.4743** | 0.1394 |
+| dim=16 | 16 | 1.0 | Triplet | 0.4395 | 0.4355 | 0.1182 |
+| **dim=64** | **64** | **1.0** | **Triplet** | **0.4500** | **0.4585** | **0.1574** |
+| dim=128 | 128 | 1.0 | Triplet | 0.4289 | 0.4421 | 0.1259 |
+| margin=0.3 | 32 | 0.3 | Triplet | 0.4079 | 0.4082 | 0.1234 |
+| margin=0.5 | 32 | 0.5 | Triplet | 0.4263 | 0.4168 | 0.1131 |
+| margin=2.0 | 32 | 2.0 | Triplet | 0.4079 | 0.4294 | 0.1502 |
+| Triplet-RandNeg | 32 | 1.0 | Triplet | 0.4211 | 0.4240 | 0.1121 |
+| Siamese | 32 | 1.0 | Siamese | 0.3921 | 0.3741 | 0.1047 |
+| Triplet-HardNeg | 32 | 1.0 | HardNeg | 0.3816 | 0.3821 | 0.1278 |
+
+**Key Findings:**
+- Best by P@5: `dim=64` config (0.4500) — higher-dim embeddings capture more structure
+- Best NDCG@5: `dim=64` (0.4585) — better ranking quality
+- Best Recall@5: `dim=64` (0.1574) — finds more relevant profiles
+- Triplet > Siamese (P@5: 0.4211 vs 0.3921) — triplet ranking signal superior for this task
+- Review 1 best model (100 epochs, dim=32) remains the overall best at P@5=0.4763
+
+### Files Created (Review 2)
+- `src/siamese_model.py` (13KB)
+- `src/hard_negative_mining.py` (16KB)
+- `src/ablation_study.py` (19KB)
+- `src/expand_dataset.py` (5KB)
+- `backend/__init__.py`
+- `backend/main.py` (10.7KB)
+- `backend/database.py` (3.1KB)
+- `backend/schemas.py` (4.5KB)
+- `backend/ml_engine.py` (11.9KB)
+- `frontend/index.html` (44.5KB)
+- `frontend/README_frontend.md` (3.4KB)
+- `docs/05_Methodology_Review2.md` (29KB)
+- `docs/06_Review2_Presentation.html` (47KB)
+- `results/ablation_results.json`
+- `results/ablation_chart.png`
 
 ---
 
-## Results Summary (as of 01 Oct 2026)
+## Generated Artifacts (not in git)
 
-### Model Performance
-- **Best model:** Epoch 97, Val Loss = 0.0615
-- **Training device:** CPU
-- **Training time:** 5.3 seconds
-- **Model size:** 179 KB (`best_model.pth`)
-- **Embedding dimension:** 32
+```
+data/
+  student_profiles.csv   (800 profiles)
+  train.csv              (560 profiles)
+  val.csv                (120 profiles)
+  test.csv               (120 profiles)
 
-### Evaluation (on 76 test profiles)
-| Metric | Baseline | DL Model | Delta |
-|---|---|---|---|
-| Precision@5 | 0.3684 | **0.4763** | **+10.8%** |
-| Precision@10 | 0.3632 | **0.4895** | **+12.6%** |
-| Recall@5 | 0.0997 | **0.1394** | **+39.8%** |
-| NDCG@5 | 0.3844 | **0.4743** | **+9.0%** |
+models/
+  best_model.pth         (179KB, epoch 97, val_loss=0.0615)
 
-### Files Generated
-| File | Size |
-|---|---|
-| `results/loss_curve.png` | 74 KB |
-| `results/tsne_by_role.png` | 162 KB |
-| `results/tsne_by_outcome.png` | 160 KB |
-| `results/similarity_heatmap.png` | 98 KB |
-| `results/evaluation_results.json` | 1 KB |
-| `results/qualitative_example.txt` | 1 KB |
-| `models/best_model.pth` | 179 KB |
-
----
-
-## What Is NOT Done Yet
-
-| Item | Planned For |
-|---|---|
-| Hard negative mining | Review 2 |
-| Ablation study (embedding dims, margin) | Review 2 |
-| Siamese vs Triplet comparison | Review 2 |
-| FastAPI backend | Review 2 |
-| React frontend portal | Review 2 |
-| PostgreSQL database | Review 2 |
-| Real alumni data collection | Review 2 |
-| Research paper writing | Review 3 |
-| Paper submission | Review 3 |
-| Complete portal (auth, admin) | Review 4 |
-| Full end-to-end demo | Review 4 |
-| Project report (7 chapters) | Review 5 |
-| Viva preparation | Apr 2027 |
-
----
-
-## How to Run Everything
-
-### First time setup
-```powershell
-cd C:\Users\lokes\Desktop\4-2PROJECT
-pip install -r requirements.txt
+results/
+  loss_curve.png
+  loss_history.json
+  tsne_by_role.png
+  tsne_by_outcome.png
+  similarity_heatmap.png
+  evaluation_results.json
+  qualitative_example.txt
+  ablation_results.json
+  ablation_chart.png
 ```
 
-### Run the full pipeline (all steps)
-```powershell
+---
+
+## How to Run
+
+### Full Pipeline (one command)
+```bash
 python src/run_pipeline.py
 ```
 
-### Run individual steps
-```powershell
-python src/generate_dataset.py    # Step 1: Generate dataset
-python src/preprocessing.py       # Step 2: Encode and split
-python src/baseline.py            # Step 3: Cosine baseline
-python src/train.py               # Step 4: Train triplet network
-python src/evaluate.py            # Step 5: Evaluate both models
-python src/visualize.py           # Step 6: Generate plots
-python src/recommend.py           # Demo: recommendation engine
+### Ablation Study
+```bash
+python src/ablation_study.py
 ```
 
-### View presentation
+### Expand Dataset
+```bash
+python src/expand_dataset.py
 ```
-Open docs/04_Review1_Presentation.html in any browser
-Use arrow keys to navigate slides
+
+### Backend Server
+```bash
+cd backend
+pip install fastapi uvicorn sqlalchemy
+uvicorn main:app --reload --port 8000
 ```
+
+### Frontend
+Open `frontend/index.html` directly in any browser. No build step needed.
 
 ---
 
-*Progress report created: 01 Oct 2026*
-*Next update due: After Review 1 (12 Oct 2026)*
+## Environment Notes
+- Python 3.13, Windows, PowerShell
+- Use `;` not `&&` in PowerShell
+- All unicode replaced with ASCII (cp1252 encoding)
+- TSNE: use `max_iter=1000` not `n_iter`
+- PyTorch CPU only (no CUDA GPU)

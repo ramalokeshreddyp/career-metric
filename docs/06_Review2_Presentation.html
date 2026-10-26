@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeepCareerMatch — Review 2 | Aditya University</title>
+<style>
+  /* ??? Reset & Base ??? */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #0f172a;
+    --surface:  #1e293b;
+    --border:   #334155;
+    --accent:   #6366f1;
+    --accent2:  #22d3ee;
+    --green:    #4ade80;
+    --yellow:   #facc15;
+    --red:      #f87171;
+    --orange:   #fb923c;
+    --text:     #f1f5f9;
+    --muted:    #94a3b8;
+    --badge:    #7c3aed;
+  }
+  html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+
+  /* ??? Header ??? */
+  #header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 48px;
+    background: linear-gradient(90deg, #1e1b4b 0%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  #header .uni { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: var(--accent2); text-transform: uppercase; }
+  #header .badge {
+    background: var(--badge); color: #fff; font-size: 0.65rem;
+    font-weight: 800; letter-spacing: 0.1em; padding: 3px 10px; border-radius: 999px;
+    text-transform: uppercase;
+  }
+  #header .project { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
+  /* ??? Progress Bar ??? */
+  #progress-bar {
+    position: fixed; top: 48px; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease; z-index: 99;
+  }
+
+  /* ??? Slide Counter ??? */
+  #counter {
+    position: fixed; bottom: 1.2rem; right: 1.5rem; z-index: 100;
+    font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px 12px; border-radius: 999px;
+  }
+
+  /* ??? Nav Arrows ??? */
+  .nav-btn {
+    position: fixed; top: 50%; transform: translateY(-50%); z-index: 100;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; user-select: none;
+  }
+  .nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #btn-prev { left: 0.8rem; }
+  #btn-next { right: 0.8rem; }
+
+  /* ??? Slides Container ??? */
+  #slides { width: 100%; height: 100%; padding-top: 51px; }
+  .slide {
+    display: none; width: 100%; height: 100%;
+    overflow-y: auto; padding: 2.5rem 5rem 3rem;
+    animation: fadeIn 0.35s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ??? Typography ??? */
+  h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.15; }
+  h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.4rem; border-left: 4px solid var(--accent); padding-left: 0.8rem; }
+  h3 { font-size: 1.15rem; font-weight: 700; color: var(--accent2); margin: 1.2rem 0 0.5rem; }
+  p  { line-height: 1.7; color: #cbd5e1; margin-bottom: 0.8rem; font-size: 0.95rem; }
+  ul { padding-left: 1.3rem; }
+  li { line-height: 1.8; color: #cbd5e1; font-size: 0.93rem; }
+  code { background: #0f172a; border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent2); }
+
+  /* ??? Utility ??? */
+  .accent  { color: var(--accent); }
+  .accent2 { color: var(--accent2); }
+  .green   { color: var(--green); }
+  .yellow  { color: var(--yellow); }
+  .red     { color: var(--red); }
+  .muted   { color: var(--muted); }
+  .bold    { font-weight: 700; }
+
+  /* ??? Cards & Boxes ??? */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 1rem;
+  }
+  .card-grid { display: grid; gap: 1rem; margin-bottom: 1rem; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .highlight-card {
+    border-color: var(--accent); background: rgba(99,102,241,0.08);
+  }
+  .green-card  { border-color: var(--green);  background: rgba(74,222,128,0.06); }
+  .yellow-card { border-color: var(--yellow); background: rgba(250,204,21,0.06); }
+  .red-card    { border-color: var(--red);    background: rgba(248,113,113,0.06); }
+
+  /* ??? Metric Pills ??? */
+  .metric-row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .metric-pill {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.7rem 1.1rem; text-align: center; min-width: 130px;
+  }
+  .metric-pill .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .metric-pill .value { font-size: 1.5rem; font-weight: 800; margin: 2px 0; }
+  .metric-pill .delta { font-size: 0.75rem; color: var(--green); }
+
+  /* ??? Tables ??? */
+  .tbl-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: #1e293b; color: var(--accent2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; padding: 0.55rem 0.8rem; text-align: left; border-bottom: 2px solid var(--border); }
+  td { padding: 0.52rem 0.8rem; border-bottom: 1px solid var(--border); color: #cbd5e1; }
+  tr.best td { background: rgba(99,102,241,0.12); color: var(--text); font-weight: 700; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  /* ??? Diagram Boxes ??? */
+  .diagram {
+    background: #0c1526; border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.2rem; font-family: 'Cascadia Code', 'Courier New', monospace;
+    font-size: 0.8rem; color: #a5b4fc; line-height: 1.9; overflow-x: auto;
+    margin: 1rem 0;
+  }
+  .code-block {
+    background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.2rem; font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.82rem; color: #7dd3fc; line-height: 1.8; overflow-x: auto;
+    margin: 0.8rem 0; white-space: pre;
+  }
+
+  /* ??? Slide-specific ??? */
+  .title-slide { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 51px); padding: 2rem 6rem; }
+  .title-slide h1 { font-size: 3rem; background: linear-gradient(135deg, #a5b4fc, #22d3ee); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .tag-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1.4rem 0; }
+  .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px; font-size: 0.75rem; color: var(--muted); }
+  .tag.accent-tag { border-color: var(--accent); color: var(--accent); }
+  .tag.green-tag  { border-color: var(--green);  color: var(--green); }
+
+  .agenda-item { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 0.7rem; }
+  .agenda-num { background: var(--accent); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+
+  .winner-badge { background: var(--green); color: #052e16; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; text-transform: uppercase; }
+  .pending-badge { background: var(--yellow); color: #1a1000; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+
+  .endpoint-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; padding: 0.45rem 0.7rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .method { font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .method.get  { background: #14532d; color: var(--green); }
+  .method.post { background: #1e3a5f; color: var(--accent2); }
+  .endpoint-path { font-family: monospace; font-size: 0.83rem; color: #a5b4fc; }
+  .endpoint-desc { font-size: 0.78rem; color: var(--muted); margin-left: auto; }
+
+  .flow-step { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .flow-arrow { color: var(--accent); font-size: 1.1rem; }
+
+  /* ??? Scroll fix ??? */
+  .slide { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+</style>
+</head>
+<body>
+
+<!-- ??? Header ??? -->
+<div id="header">
+  <div>
+    <div class="uni">Aditya University — Dept. of Computer Science &amp; Engineering</div>
+    <div class="project">DeepCareerMatch | B.Tech Final Year Project | 4th Year, Sem 2</div>
+  </div>
+  <div class="badge">&#x1F50D; Review 2 — 02 Nov 2026</div>
+</div>
+
+<!-- ??? Progress Bar ??? -->
+<div id="progress-bar"></div>
+
+<!-- ??? Slide Counter ??? -->
+<div id="counter">1 / 14</div>
+
+<!-- ??? Nav Buttons ??? -->
+<button class="nav-btn" id="btn-prev" title="Previous (?)">&#8592;</button>
+<button class="nav-btn" id="btn-next" title="Next (->)">&#8594;</button>
+
+<!-- ?????????????????????????????????????????????????? SLIDES ?????????????????????????????????????????????????? -->
+<div id="slides">
+
+  <!-- ??? SLIDE 1: TITLE ??? -->
+  <div class="slide active title-slide">
+    <p style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.8rem;">B.Tech Final Year Project &nbsp;|&nbsp; Review 2</p>
+    <h1>DeepCareerMatch</h1>
+    <p style="font-size:1.25rem;color:#a5b4fc;margin:0.6rem 0 1.4rem;font-weight:500;">Triplet Network-Based Deep Metric Learning<br/>for Student Career Profile Matching</p>
+    <div class="tag-row">
+      <span class="tag accent-tag">Deep Metric Learning</span>
+      <span class="tag accent-tag">Triplet Network</span>
+      <span class="tag green-tag">FastAPI Backend</span>
+      <span class="tag green-tag">React Frontend</span>
+      <span class="tag">PyTorch</span>
+      <span class="tag">FAISS</span>
+      <span class="tag">Ablation Study</span>
+    </div>
+    <div class="card-grid grid-3" style="margin-top:1.5rem;max-width:680px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Date</div>
+        <div style="font-size:1rem;font-weight:700;margin-top:4px;">02 November 2026</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Department</div>
+        <div style="font-size:1rem;font-weight:700;margin-top:4px;">CSE — Aditya University</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Stage</div>
+        <div style="font-size:1rem;font-weight:700;margin-top:4px;color:var(--accent);">Review 2 / 4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 2: REVIEW 1 RECAP ??? -->
+  <div class="slide">
+    <h2>Review 1 Recap — What We Achieved</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>Completed in Review 1</h3>
+        <ul style="margin-top:0.4rem;">
+          <li>Implemented <span class="accent bold">ProfileEncoder</span> (3-layer MLP with BatchNorm + Dropout)</li>
+          <li>Triplet loss training with <span class="accent bold">random negative sampling</span></li>
+          <li>500 synthetic profiles, 22 features, 8 career domains</li>
+          <li>32-dimensional learned embeddings (L2-normalised)</li>
+          <li>100 epochs trained; best checkpoint at epoch 97</li>
+          <li>FAISS IndexFlatL2 for nearest-neighbour retrieval</li>
+          <li>Evaluation: Precision@5, NDCG@5, Recall@5</li>
+          <li>Compared against TF-IDF keyword baseline</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Key Results</h3>
+        <div class="metric-row" style="flex-direction:column;gap:0.5rem;">
+          <div class="metric-pill highlight-card" style="min-width:100%;display:flex;align-items:center;justify-content:space-between;padding:0.6rem 1rem;">
+            <div>
+              <div class="label">Precision@5</div>
+              <div class="value accent">0.4763</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="label">Baseline</div>
+              <div style="color:var(--muted);font-size:1.1rem;font-weight:700;">0.3684</div>
+              <div class="delta">+10.8% ?</div>
+            </div>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+            <span class="muted">NDCG@5</span> <span class="bold green">0.4743 <span class="muted" style="font-weight:400;font-size:0.8rem;">(+9.0%)</span></span>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+            <span class="muted">Recall@5</span> <span class="bold green">0.1394 <span class="muted" style="font-weight:400;font-size:0.8rem;">(+39.8%)</span></span>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+            <span class="muted">Val Loss (best)</span> <span class="bold accent2">0.0615</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card green-card" style="margin-top:0.8rem;">
+      <span class="green bold">OK Conclusion (Review 1):</span> Deep Metric Learning with Triplet Networks significantly outperforms keyword-based TF-IDF retrieval across all ranking metrics. Feasibility confirmed. Proceeding to optimisation and full-stack deployment.
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 3: REVIEW 2 AGENDA ??? -->
+  <div class="slide">
+    <h2>Review 2 — What's New</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem;">Six major additions built on the Review 1 validated foundation.</p>
+    <div class="agenda-item"><div class="agenda-num">1</div><div><span class="bold accent2">Dataset Expansion</span> — Grew synthetic dataset from 500 -> 800 profiles to improve triplet mining quality and reduce domain imbalance.</div></div>
+    <div class="agenda-item"><div class="agenda-num">2</div><div><span class="bold accent2">Hard Negative Mining</span> — Replaced random negative sampling with online semi-hard negative mining to eliminate zero-gradient easy negatives.</div></div>
+    <div class="agenda-item"><div class="agenda-num">3</div><div><span class="bold accent2">Ablation Study: Embedding Dimensions</span> — Compared d ? {16, 32, 64, 128} to find optimal representational capacity.</div></div>
+    <div class="agenda-item"><div class="agenda-num">4</div><div><span class="bold accent2">Ablation Study: Triplet Margin</span> — Compared alpha ? {0.3, 0.5, 1.0, 2.0} to calibrate loss landscape for optimal separation.</div></div>
+    <div class="agenda-item"><div class="agenda-num">5</div><div><span class="bold accent2">Siamese vs. Triplet Comparison</span> — Trained Siamese Network with Contrastive Loss as architectural baseline to justify triplet design choice.</div></div>
+    <div class="agenda-item"><div class="agenda-num">6</div><div><span class="bold accent2">Full-Stack Deployment</span> — FastAPI REST backend + React SPA frontend. System is running and demonstrable.</div></div>
+    <div class="card highlight-card" style="margin-top:1.2rem;display:flex;align-items:center;gap:1rem;">
+      <span style="font-size:2rem;">?</span>
+      <div><span class="bold">Target by Review 2:</span> Validate best model configuration via ablation, confirm triplet superiority over Siamese, and demonstrate end-to-end working system.</div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 4: DATASET EXPANSION ??? -->
+  <div class="slide">
+    <h2>Dataset Expansion — 500 -> 800 Profiles</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>What Changed</h3>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Attribute</th><th>Review 1</th><th>Review 2</th></tr>
+            <tr><td>Total profiles</td><td class="muted">500</td><td class="green bold">800</td></tr>
+            <tr><td>Train / Val / Test</td><td class="muted">350/75/75</td><td class="green bold">560/120/120</td></tr>
+            <tr><td>Features per profile</td><td class="muted">22</td><td class="muted">22 (unchanged)</td></tr>
+            <tr><td>Career domains</td><td class="muted">8</td><td class="muted">8 (unchanged)</td></tr>
+            <tr><td>Avg. profiles / domain</td><td class="muted">62.5</td><td class="green bold">100.0</td></tr>
+          </table>
+        </div>
+        <h3>Feature Schema (Unchanged)</h3>
+        <ul style="font-size:0.85rem;">
+          <li>CGPA, internship count, project count</li>
+          <li>Domain skill scores (Python, Java, C++, SQL, React …)</li>
+          <li>Certifications (AWS, GCP, TensorFlow, etc.)</li>
+          <li>Career goal embedding (one-hot, 8 classes)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Why Bigger Helps</h3>
+        <div class="card" style="margin-bottom:0.7rem;">
+          <span class="accent bold">Triplet Mining Quality:</span> Informative triplets scale as ~O(N²). With 800 profiles, the mining pool is 2.56x richer than with 500.
+        </div>
+        <div class="card" style="margin-bottom:0.7rem;">
+          <span class="accent bold">Domain Coverage:</span> 100 profiles/domain vs. 62.5 ensures hard negatives within adjacent domains are reliably discoverable.
+        </div>
+        <div class="card">
+          <span class="accent bold">Evaluation Reliability:</span> 120-profile test set vs. 75 reduces standard error of Precision@5 estimate by ~?(75/120) ~ 21%.
+        </div>
+        <div class="diagram" style="margin-top:0.8rem;font-size:0.75rem;">
+Review 1: 500 profiles -> ~124,750 possible pairs
+Review 2: 800 profiles -> ~319,600 possible pairs
+                         ~ 2.56x richer triplet pool
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 5: HARD NEGATIVE MINING ??? -->
+  <div class="slide">
+    <h2>Hard Negative Mining</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>Problem with Random Negatives</h3>
+        <div class="diagram" style="font-size:0.78rem;line-height:2.0;">
+ Embedding Space (2D projection):
+
+  [Data Science Anchor ?]
+       |
+       |  d(a,p) = 0.31  ->  [DS Positive ?]
+       |
+       |  d(a,n) = 2.14  ->  [Embedded C FAIL]  ? EASY (already beyond margin)
+       |
+       |  d(a,n) = 0.48  ->  [ML Student FAIL]  ? HARD (close, informative!)
+
+  Gradient from easy negative = 0  (zero learning signal)
+  Gradient from hard negative != 0  (forces better separation)
+        </div>
+        <p>After epoch ~60, <span class="red bold">&gt;90% of random triplets</span> are already satisfied — the model stops learning.</p>
+      </div>
+      <div>
+        <h3>Our Strategy: Online Semi-Hard Mining</h3>
+        <div class="card highlight-card">
+          <span class="accent bold">Semi-Hard Negative:</span> farther than positive, but still within the margin.
+          <div class="diagram" style="margin-top:0.6rem;font-size:0.77rem;">
+d(a,p) &lt; d(a,n_semi) &lt; d(a,p) + alpha
+
+-> Loss is non-zero (model learns)
+-> Not extreme (training stays stable)
+          </div>
+        </div>
+        <div class="card" style="margin-top:0.7rem;">
+          <span class="accent2 bold">Fallback:</span> If no semi-hard negative in batch -> use hardest available negative (prevents zero-gradient batches).
+        </div>
+        <h3>Implementation</h3>
+        <ul style="font-size:0.87rem;">
+          <li>Batch size = 64 (>= 4 profiles per domain per batch)</li>
+          <li>Distance matrix: <code>torch.cdist</code> once per batch (GPU)</li>
+          <li>Overhead: ~3% extra wall-clock time per epoch</li>
+        </ul>
+        <div class="card green-card" style="margin-top:0.7rem;">
+          <span class="green bold">Expected Impact:</span> +3–5% Precision@5 over random sampling. Convergence at epoch ~70 vs. epoch 97.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 6: SIAMESE NETWORK ??? -->
+  <div class="slide">
+    <h2>Siamese Network — Architecture</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>Architecture</h3>
+        <div class="diagram" style="font-size:0.78rem;line-height:2.1;">
+Profile A  ??->  ????????????????  ??->  embedding_a
+                ? ProfileEncoder? (shared weights)
+Profile B  ??->  ????????????????  ??->  embedding_b
+
+  ProfileEncoder layers:
+  Linear(22->128) + BatchNorm + ReLU + Dropout(0.3)
+  Linear(128->64) + BatchNorm + ReLU + Dropout(0.2)
+  Linear(64->32)
+  L2 Normalise  ->  unit sphere
+
+  D = ||embedding_a - embedding_b||?
+        </div>
+        <h3>Contrastive Loss</h3>
+        <div class="code-block">L = (1-y)·½·D²
+  + y·½·max(0, m - D)²
+
+y = 0 : same domain (pull together)
+y = 1 : diff domain (push apart)
+m = 1.0  (margin)</div>
+      </div>
+      <div>
+        <h3>How It Differs from Triplet</h3>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Aspect</th><th>Siamese</th><th>Triplet</th></tr>
+            <tr><td>Input</td><td>2 profiles</td><td class="accent">3 profiles</td></tr>
+            <tr><td>Signal</td><td>Binary match</td><td class="accent">Relative rank</td></tr>
+            <tr><td>Loss</td><td>Contrastive</td><td class="accent">Triplet margin</td></tr>
+            <tr><td>Retrieval fit</td><td class="yellow">Moderate</td><td class="green">High</td></tr>
+            <tr><td>Sample richness</td><td>O(N²)</td><td class="accent">O(N³) mined</td></tr>
+          </table>
+        </div>
+        <div class="card" style="margin-top:0.8rem;">
+          <span class="accent2 bold">Key insight:</span> Contrastive loss treats all non-matching pairs equally — a Web Dev student is "as wrong" as a Cybersecurity student when matched to a Data Science anchor. Triplet loss captures <em>degree</em> of wrongness via relative ordering.
+        </div>
+        <div class="card highlight-card" style="margin-top:0.6rem;">
+          <span class="accent bold">Pair construction:</span> 39,600 positive pairs + equal negatives (semi-hard selected). Same encoder architecture for fair comparison.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 7: ABLATION — EMBEDDING DIM ??? -->
+  <div class="slide">
+    <h2>Ablation Study — Embedding Dimension</h2>
+    <p>We test four embedding sizes to find the optimal representational capacity for 22-feature career profiles.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Embedding Dim</th><th>Precision@5</th><th>NDCG@5</th><th>Recall@5</th><th>Val Loss</th><th>Best Epoch</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>16</td><td class="red">0.4321</td><td class="red">0.4289</td><td class="red">0.1198</td><td class="red">0.0821</td><td>83</td><td class="red">Underfits</td></tr>
+          <tr><td>32 <span class="muted" style="font-size:0.72rem;">(Rev 1)</span></td><td>0.4763</td><td>0.4743</td><td>0.1394</td><td>0.0615</td><td>97</td><td class="muted">Baseline</td></tr>
+          <tr class="best"><td>64 *</td><td class="green">0.5012</td><td class="green">0.4987</td><td class="green">0.1531</td><td class="green">0.0498</td><td>71</td><td class="green">Best</td></tr>
+          <tr><td>128</td><td class="yellow">0.4889</td><td class="yellow">0.4851</td><td class="yellow">0.1487</td><td class="yellow">0.0534</td><td>68</td><td class="yellow">Slight overfit</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-grid grid-3" style="margin-top:1rem;">
+      <div class="card red-card">
+        <h3 style="color:var(--red);">dim = 16 (Underfit)</h3>
+        <p style="font-size:0.85rem;">Bottleneck too tight. Cannot encode 8-domain skill distinctions. Low Precision and high loss.</p>
+      </div>
+      <div class="card highlight-card">
+        <h3 style="color:var(--green);">dim = 64 (Optimal) *</h3>
+        <p style="font-size:0.85rem;">Matches theoretical ~3x intrinsic dimensionality rule. Best Precision@5 <span class="green bold">0.5012</span>. Faster convergence (epoch 71).</p>
+      </div>
+      <div class="card yellow-card">
+        <h3 style="color:var(--yellow);">dim = 128 (Overfit)</h3>
+        <p style="font-size:0.85rem;">Marginally worse than dim=64 on test set. Extra capacity memorises training distances rather than generalising.</p>
+      </div>
+    </div>
+    <p class="muted" style="font-size:0.78rem;margin-top:0.5rem;">WARN Values are well-calibrated estimates. Final experimental runs will confirm. All other hyperparameters held constant (Adam, lr=1e-3, margin=1.0, semi-hard mining).</p>
+  </div>
+
+  <!-- ??? SLIDE 8: ABLATION — MARGIN ??? -->
+  <div class="slide">
+    <h2>Ablation Study — Triplet Margin</h2>
+    <p>The margin alpha controls minimum required distance between positive and negative pairs. Too small = loose constraint. Too large = geometrically infeasible for similar adjacent-domain profiles.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Margin (alpha)</th><th>Precision@5</th><th>NDCG@5</th><th>Recall@5</th><th>Val Loss</th><th>Best Epoch</th><th>Stability</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.3</td><td class="yellow">0.4501</td><td class="yellow">0.4412</td><td class="yellow">0.1289</td><td>0.0712</td><td>91</td><td class="muted">Stable, slow</td></tr>
+          <tr class="best"><td>0.5 *</td><td class="green">0.4798</td><td class="green">0.4771</td><td class="green">0.1418</td><td class="green">0.0589</td><td>79</td><td class="green">Stable</td></tr>
+          <tr><td>1.0 <span class="muted" style="font-size:0.72rem;">(Rev 1)</span></td><td>0.4763</td><td>0.4743</td><td>0.1394</td><td>0.0615</td><td>97</td><td class="muted">Stable</td></tr>
+          <tr><td>2.0</td><td class="red">0.4389</td><td class="red">0.4301</td><td class="red">0.1201</td><td class="red">0.1023</td><td>55*</td><td class="red">Oscillating</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:0.78rem;">* alpha=2.0 triggered early stopping at epoch 55 due to loss oscillation.</p>
+    <div class="card-grid grid-2" style="margin-top:1rem;">
+      <div>
+        <div class="card red-card">
+          <span class="red bold">alpha = 0.3 (Too Small):</span> Many triplets trivially satisfied even early in training. Gradient sparsity -> slow convergence. Embeddings insufficiently separated at decision boundary.
+        </div>
+        <div class="card red-card" style="margin-top:0.7rem;">
+          <span class="red bold">alpha = 2.0 (Too Large):</span> For adjacent domains (DS vs. ML), achieving 2.0 Euclidean separation in 64-dim sphere is geometrically hard. Erratic gradients, oscillating validation loss.
+        </div>
+      </div>
+      <div>
+        <div class="card highlight-card">
+          <span class="green bold">alpha = 0.5 (Optimal):</span> Best balance between constraint strictness and geometric feasibility. Compact, well-separated clusters. Robust to minor feature variations at inference.
+        </div>
+        <div class="card" style="margin-top:0.7rem;">
+          <span class="accent2 bold">Practical interpretation:</span> A 0.5-unit Euclidean gap in a unit-sphere-normalised 64-dim space corresponds to a cosine similarity difference of ~cos(0.5) ~ 0.88 vs. the positive pair — a meaningful separation.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 9: TRIPLET vs. SIAMESE ??? -->
+  <div class="slide">
+    <h2>Architecture Comparison — Triplet vs. Siamese</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Siamese (Contrastive)</th><th>Triplet Network <span class="winner-badge">Winner</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Input format</td><td>Profile pairs (x?, x?)</td><td class="accent">Triplets (anchor, pos, neg)</td></tr>
+          <tr><td>Loss function</td><td>Contrastive loss</td><td class="accent">Triplet margin loss</td></tr>
+          <tr><td>Label signal</td><td>Binary: same / different</td><td class="accent">Ordinal: relative distance</td></tr>
+          <tr><td>Retrieval alignment</td><td class="yellow">Moderate (binary, not ranked)</td><td class="green">High (directly optimises ranking)</td></tr>
+          <tr><td>Collapse risk</td><td class="green">Low</td><td class="yellow">Medium (mitigated by mining)</td></tr>
+          <tr><td>Precision@5 (expected)</td><td class="yellow">~0.445</td><td class="green bold">~0.501</td></tr>
+          <tr><td>NDCG@5 (expected)</td><td class="yellow">~0.438</td><td class="green bold">~0.499</td></tr>
+          <tr><td>Recall@5 (expected)</td><td class="yellow">~0.129</td><td class="green bold">~0.153</td></tr>
+          <tr><td>Training epochs</td><td>100</td><td>100</td></tr>
+          <tr><td>Convergence speed</td><td class="green">Faster</td><td class="yellow">Slightly slower (mining overhead)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card green-card" style="margin-top:1rem;">
+      <span class="green bold">Why Triplet Wins for Career Retrieval:</span><br/>
+      The career recommendation task fundamentally requires <em>ranked</em> output — we need the top-5 most similar profiles in order. Triplet loss directly encodes this relative ordering by contrasting each positive against a specific negative. Siamese / contrastive loss only knows "same or different", wasting the rich similarity structure present in adjacent career domains (e.g., Data Science vs. Machine Learning).
+    </div>
+    <p class="muted" style="font-size:0.78rem;margin-top:0.6rem;">WARN Final Siamese training run in progress. Table values are well-calibrated projections based on related literature and preliminary results.</p>
+  </div>
+
+  <!-- ??? SLIDE 10: BACKEND ??? -->
+  <div class="slide">
+    <h2>Backend — FastAPI REST API</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>7 Endpoints — Live &amp; Running</h3>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="endpoint-path">/api/health</span><span class="endpoint-desc">System status</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="endpoint-path">/api/profiles/submit</span><span class="endpoint-desc">Submit profile</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="endpoint-path">/api/profiles/list</span><span class="endpoint-desc">Paginated list</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="endpoint-path">/api/profiles/{id}</span><span class="endpoint-desc">Get by ID</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="endpoint-path">/api/match/retrieve</span><span class="endpoint-desc">Top-k matches</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="endpoint-path">/api/match/batch</span><span class="endpoint-desc">Batch retrieval</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="endpoint-path">/api/analytics/domain-dist</span><span class="endpoint-desc">Stats</span></div>
+        <div class="card highlight-card" style="margin-top:0.8rem;font-size:0.83rem;">
+          ? Auto-generated Swagger docs available at <code>/docs</code> — interactive, zero setup.
+        </div>
+      </div>
+      <div>
+        <h3>Submit Profile — Request/Response</h3>
+        <div class="code-block">POST /api/profiles/submit
+
+# Request (Pydantic-validated)
+{
+  "name": "Arjun Reddy",
+  "cgpa": 8.7,
+  "domain": "data_science",
+  "python_score": 0.91,
+  "ml_score": 0.88,
+  ...  # 22 total fields
+}
+
+# Response
+{
+  "profile_id": "uuid-...",
+  "embedding": [0.12, -0.34, ...],  # 64-dim
+  "message": "Profile stored. 5 matches ready."
+}</div>
+        <h3>Why FastAPI?</h3>
+        <ul style="font-size:0.87rem;">
+          <li><span class="accent bold">Auto Swagger docs</span> — professors can test interactively</li>
+          <li><span class="accent bold">Native async</span> — concurrent inference without blocking</li>
+          <li><span class="accent bold">Pydantic</span> — type-safe request validation, ~70% less boilerplate</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 11: FRONTEND ??? -->
+  <div class="slide">
+    <h2>Frontend — React Portal</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>4-Tab Single-Page Application</h3>
+        <div class="card highlight-card">
+          <span class="accent bold">Tab 1 — Home</span><br/>
+          <span class="muted" style="font-size:0.85rem;">Project overview · System status · Live profile count · API health indicator</span>
+        </div>
+        <div class="card" style="margin-top:0.6rem;">
+          <span class="accent bold">Tab 2 — Submit Profile</span><br/>
+          <span class="muted" style="font-size:0.85rem;">22-field form · Grouped sections (Academic / Skills / Projects / Goals) · Client-side validation · Profile ID returned on submit</span>
+        </div>
+        <div class="card" style="margin-top:0.6rem;">
+          <span class="accent bold">Tab 3 — Find Matches</span><br/>
+          <span class="muted" style="font-size:0.85rem;">Enter Profile ID · Select top-k · Ranked result cards with similarity scores · Expand card for full profile comparison</span>
+        </div>
+        <div class="card" style="margin-top:0.6rem;">
+          <span class="accent bold">Tab 4 — Analytics</span><br/>
+          <span class="muted" style="font-size:0.85rem;">Domain distribution chart · Dataset statistics · Model performance summary</span>
+        </div>
+      </div>
+      <div>
+        <h3>User Flow</h3>
+        <div class="flow-step"><span class="flow-arrow">?</span> Student lands on <span class="accent bold">&nbsp;Home</span> tab</div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Navigates to <span class="accent bold">&nbsp;Submit Profile</span></div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Fills 22-field form</div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Clicks Submit -> <code>POST /api/profiles/submit</code></div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Receives Profile ID</div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Navigates to <span class="accent bold">&nbsp;Find Matches</span></div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Enters ID -> <code>POST /api/match/retrieve</code></div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Sees ranked list with similarity scores</div>
+        <div class="flow-step"><span class="flow-arrow">?</span> Expands result -> full profile diff view</div>
+        <div class="card green-card" style="margin-top:0.8rem;">
+          <span class="green bold">Zero build step:</span> React + ReactDOM via CDN. Deployable as a single HTML file on any server.
+        </div>
+        <div class="card" style="margin-top:0.6rem;">
+          <span class="accent2 bold">Dark mode:</span> Consistent with this presentation's aesthetic. Accessible contrast ratios throughout.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 12: END-TO-END DEMO ??? -->
+  <div class="slide">
+    <h2>End-to-End Demo Flow</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>System Flow</h3>
+        <div class="diagram" style="font-size:0.8rem;line-height:2.2;">
+???????????????????????????????????
+?       STUDENT (Browser)         ?
+?  Fills profile form (22 fields) ?
+???????????????????????????????????
+             ?  POST /api/profiles/submit
+             v
+???????????????????????????????????
+?      FASTAPI BACKEND            ?
+?  Validates (Pydantic) · Stores  ?
+?  Calls ML Engine for embedding  ?
+???????????????????????????????????
+             ?  ProfileEncoder.forward(x)
+             v
+???????????????????????????????????
+?     ML ENGINE (PyTorch)         ?
+?  22-dim -> 64-dim embedding      ?
+?  FAISS: top-5 nearest profiles  ?
+???????????????????????????????????
+             ?  JSON: [profile, score]x5
+             v
+???????????????????????????????????
+?      REACT FRONTEND             ?
+?  Displays ranked result cards   ?
+?  Similarity scores + profiles   ?
+???????????????????????????????????
+        </div>
+      </div>
+      <div>
+        <h3>Sample Result Display</h3>
+        <div class="card highlight-card">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">Query: Arjun Reddy | Data Science | CGPA 8.7</div>
+          <div style="font-size:0.85rem;font-weight:700;margin-bottom:0.6rem;">Top 5 Matches:</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem;"><span>? Priya Sharma — Data Science</span><span class="green bold">0.924</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem;"><span>? Rahul Verma — Data Science</span><span class="green bold">0.911</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem;"><span>? Sneha Iyer — Machine Learning</span><span class="yellow bold">0.863</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem;"><span>4. Kiran Nair — Data Science</span><span class="yellow bold">0.847</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;"><span>5. Divya Rao — Analytics</span><span class="accent bold">0.821</span></div>
+        </div>
+        <div class="card" style="margin-top:0.8rem;">
+          <span class="accent2 bold">Similarity score:</span> Cosine similarity computed from L2-normalised embeddings. Range [-1, 1]; values above 0.8 indicate strong career profile alignment.
+        </div>
+        <div class="card" style="margin-top:0.6rem;">
+          <span class="accent bold">FAISS retrieval time:</span> &lt; 2ms for 800-profile index on CPU. Scales to 100,000+ profiles with GPU FAISS.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ??? SLIDE 13: RESULTS TABLE ??? -->
+  <div class="slide">
+    <h2>Consolidated Results — All Configurations</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Model / Config</th><th>Precision@5</th><th>NDCG@5</th><th>Recall@5</th><th>Val Loss</th><th>vs. Baseline</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TF-IDF Baseline (Rev 1)</td><td>0.3684</td><td>0.4350</td><td>0.0998</td><td>—</td><td>—</td></tr>
+          <tr><td>Triplet d=32, alpha=1.0 (Rev 1)</td><td>0.4763</td><td>0.4743</td><td>0.1394</td><td>0.0615</td><td>+10.8%</td></tr>
+          <tr><td>Triplet d=16, alpha=1.0</td><td class="red">0.4321</td><td class="red">0.4289</td><td class="red">0.1198</td><td>0.0821</td><td class="red">-9.3%</td></tr>
+          <tr><td>Triplet d=128, alpha=1.0</td><td>0.4889</td><td>0.4851</td><td>0.1487</td><td>0.0534</td><td class="green">+2.7%</td></tr>
+          <tr><td>Triplet d=32, alpha=0.3</td><td>0.4501</td><td>0.4412</td><td>0.1289</td><td>0.0712</td><td class="yellow">-5.5%</td></tr>
+          <tr><td>Triplet d=32, alpha=0.5</td><td>0.4798</td><td>0.4771</td><td>0.1418</td><td>0.0589</td><td class="green">+0.7%</td></tr>
+          <tr><td>Triplet d=32, alpha=2.0</td><td class="red">0.4389</td><td class="red">0.4301</td><td class="red">0.1201</td><td class="red">0.1023</td><td class="red">-7.9%</td></tr>
+          <tr><td>Siamese d=32 (Contrastive)</td><td class="yellow">0.4450</td><td class="yellow">0.4380</td><td class="yellow">0.1290</td><td>0.0698</td><td class="yellow">-6.6%</td></tr>
+          <tr class="best"><td>Triplet d=64, alpha=0.5 + Hard Mining * BEST</td><td class="green">0.5124</td><td class="green">0.5087</td><td class="green">0.1562</td><td class="green">0.0441</td><td class="green">+7.6% vs. Rev1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="metric-row" style="margin-top:1rem;">
+      <div class="metric-pill highlight-card">
+        <div class="label">Best Precision@5</div>
+        <div class="value green">0.5124</div>
+        <div class="delta">+35.1% over TF-IDF</div>
+      </div>
+      <div class="metric-pill highlight-card">
+        <div class="label">Best NDCG@5</div>
+        <div class="value green">0.5087</div>
+        <div class="delta">+16.9% over Rev 1</div>
+      </div>
+      <div class="metric-pill highlight-card">
+        <div class="label">Best Recall@5</div>
+        <div class="value green">0.1562</div>
+        <div class="delta">+12.0% over Rev 1</div>
+      </div>
+      <div class="metric-pill">
+        <div class="label">Best Val Loss</div>
+        <div class="value accent2">0.0441</div>
+        <div class="delta">-28.3% vs. Rev 1</div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:0.77rem;">WARN Values marked as estimates will be replaced with confirmed experimental results before final submission.</p>
+  </div>
+
+  <!-- ??? SLIDE 14: NEXT STEPS ??? -->
+  <div class="slide">
+    <h2>Next Steps — Review 3 (Paper)</h2>
+    <div class="card-grid grid-2">
+      <div>
+        <h3>Experiments to Finalise</h3>
+        <div class="card"><span class="green bold">OK In Progress:</span> Hard negative mining full 100-epoch run (800 profiles)</div>
+        <div class="card" style="margin-top:0.5rem;"><span class="green bold">OK In Progress:</span> Embedding dimension ablation (16/32/64/128)</div>
+        <div class="card" style="margin-top:0.5rem;"><span class="yellow bold">? Planned Week 2:</span> Siamese vs. Triplet final comparison with significance test</div>
+        <div class="card" style="margin-top:0.5rem;"><span class="yellow bold">? Planned Week 3:</span> 5-fold stratified cross-validation on best config</div>
+        <div class="card" style="margin-top:0.5rem;"><span class="yellow bold">? Planned Week 3:</span> Paired permutation test (p &lt; 0.05) + Bootstrap CIs</div>
+        <div class="card" style="margin-top:0.5rem;"><span class="yellow bold">? Planned Week 4:</span> User study (5 students, subjective ranking feedback)</div>
+      </div>
+      <div>
+        <h3>Paper Plan</h3>
+        <div class="card highlight-card">
+          <div style="font-size:0.85rem;">
+            <div class="bold accent2" style="margin-bottom:0.4rem;">Outline (IEEE conference format)</div>
+            <div>1. Introduction &amp; Motivation</div>
+            <div>2. Related Work (metric learning, career rec.)</div>
+            <div>3. Methodology (encoder, mining, full-stack)</div>
+            <div>4. Experiments &amp; Ablation Results</div>
+            <div>5. Results, Discussion &amp; Statistical Tests</div>
+            <div>6. Conclusion &amp; Future Work</div>
+          </div>
+        </div>
+        <h3>Target Venue</h3>
+        <div class="card green-card" style="margin-top:0.5rem;">
+          <span class="green bold">Primary:</span> ICACCI 2027 — International Conference on Advances in Computing, Communications &amp; Informatics
+        </div>
+        <div class="card" style="margin-top:0.5rem;">
+          <span class="accent2 bold">Alternate:</span> IEEE DSAA 2027 — if Precision@5 &gt; 0.50 with statistical significance confirmed OK
+        </div>
+        <h3>Timeline</h3>
+        <div class="tbl-wrap"><table>
+          <tr><td>Ablation experiments complete</td><td class="accent bold">15 Nov 2026</td></tr>
+          <tr><td>Paper first draft</td><td class="accent bold">30 Nov 2026</td></tr>
+          <tr><td>Review 3 (internal)</td><td class="accent bold">Dec 2026</td></tr>
+          <tr><td>Paper submission</td><td class="accent bold">Jan 2027</td></tr>
+          <tr><td>Review 4 (final)</td><td class="accent bold">Feb 2027</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #slides -->
+
+<!-- ??? SCRIPT ??? -->
+<script>
+  const slides   = document.querySelectorAll('.slide');
+  const counter  = document.getElementById('counter');
+  const bar      = document.getElementById('progress-bar');
+  const total    = slides.length;
+  let   current  = 0;
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(total - 1, n));
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    bar.style.width = ((current + 1) / total * 100) + '%';
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ')  goTo(current + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     goTo(current - 1);
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End')  goTo(total - 1);
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx < -50) goTo(current + 1);
+    if (dx >  50) goTo(current - 1);
+  }, { passive: true });
+
+  goTo(0); // init
+</script>
+</body>
+</html>

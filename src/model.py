@@ -80,9 +80,9 @@ class TripletLoss(nn.Module):
     """
     Margin-based triplet loss using squared Euclidean distance.
 
-    Loss = mean( max( d(a, p)² − d(a, n)² + margin,  0 ) )
+    Loss = mean( max( d(a, p)² - d(a, n)² + margin,  0 ) )
 
-    where d(u, v) = ‖u − v‖₂.
+    where d(u, v) = ‖u - v‖₂.
 
     Parameters
     ----------
