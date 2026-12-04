@@ -37,7 +37,9 @@ from model import ProfileEncoder                          # noqa: E402
 from preprocessing import StudentProfileEncoder, TARGET_ROLES  # noqa: E402
 
 # ── Constants ─────────────────────────────────────────────────────────────────
-MODEL_PATH = os.path.join(_MODELS_DIR, "best_model.pth")
+MODEL_DIM64_PATH = os.path.join(_MODELS_DIR, "best_model_dim64.pth")
+MODEL_R1_PATH = os.path.join(_MODELS_DIR, "best_model.pth")
+MODEL_PATH = MODEL_DIM64_PATH if os.path.exists(MODEL_DIM64_PATH) else MODEL_R1_PATH
 CSV_PATH = os.path.join(_DATA_DIR, "student_profiles.csv")
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -168,6 +170,8 @@ class MLEngine:
         self._encoder: Optional[StudentProfileEncoder] = None
         self._train_df: Optional[pd.DataFrame] = None
         self._corpus_embeds: Optional[np.ndarray] = None
+        self.embedding_dim: int = 64
+        self.model_path: str = MODEL_PATH
         self._loaded = False
 
     # ── Lazy loading ──────────────────────────────────────────────────────────
@@ -191,25 +195,34 @@ class MLEngine:
         self._encoder.fit(df)
         self._train_df = df.copy()
 
-        # Build model
-        self._model = ProfileEncoder(
-            input_dim=self._encoder.feature_dim, embedding_dim=32
-        )
+        # Build model and load weights (auto-detect embedding_dim from checkpoint)
+        model_path = MODEL_DIM64_PATH if os.path.exists(MODEL_DIM64_PATH) else MODEL_R1_PATH
+        self.model_path = model_path
+        emb_dim = 64 if model_path == MODEL_DIM64_PATH else 32
+        checkpoint = None
 
-        # Load weights
-        if os.path.exists(MODEL_PATH):
-            checkpoint = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
+        if os.path.exists(model_path):
+            checkpoint = torch.load(model_path, map_location=DEVICE, weights_only=False)
+            if isinstance(checkpoint, dict) and "embedding_dim" in checkpoint:
+                emb_dim = int(checkpoint["embedding_dim"])
+            self.embedding_dim = emb_dim
+            self._model = ProfileEncoder(
+                input_dim=self._encoder.feature_dim, embedding_dim=emb_dim
+            )
             state = checkpoint.get("model_state_dict", checkpoint)
-            # Strip 'encoder.' prefix if saved from TripletNet
             new_state = {}
             for k, v in state.items():
                 new_key = k.replace("encoder.", "", 1) if k.startswith("encoder.") else k
                 new_state[new_key] = v
             self._model.load_state_dict(new_state)
-            logger.info("MLEngine: loaded weights from %s", MODEL_PATH)
+            logger.info("MLEngine: loaded weights from %s (dim=%d)", model_path, emb_dim)
         else:
+            self.embedding_dim = emb_dim
+            self._model = ProfileEncoder(
+                input_dim=self._encoder.feature_dim, embedding_dim=emb_dim
+            )
             logger.warning(
-                "MLEngine: best_model.pth not found at %s - using untrained encoder", MODEL_PATH
+                "MLEngine: checkpoint not found at %s - using untrained encoder", model_path
             )
 
         self._model.eval()
@@ -292,12 +305,15 @@ class MLEngine:
         # Build matches list
         top_matches = []
         for i, (_, sr) in enumerate(top_df.iterrows()):
+            role_val = str(sr.get("target_role", "Unknown"))
+            sim_val = max(0.0, min(1.0, float(top_sims[i])))
             top_matches.append({
-                "student_id": str(sr.get("student_id", f"S{i}")),
-                "similarity": float(top_sims[i]),
-                "role":       str(sr.get("target_role", "Unknown")),
-                "outcome":    str(sr.get("outcome", "Unknown")),
-                "cgpa":       float(sr.get("cgpa", 0.0)),
+                "student_id":  str(sr.get("student_id", f"S{i}")),
+                "similarity":  round(sim_val, 4),
+                "role":        role_val,
+                "target_role": role_val,
+                "outcome":     str(sr.get("outcome", "Unknown")),
+                "cgpa":        float(sr.get("cgpa", 0.0)),
             })
 
         missing_skills = _detect_missing_skills(junior_row, top_df)

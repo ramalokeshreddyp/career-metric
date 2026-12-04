@@ -6,12 +6,13 @@ SQLAlchemy setup and ORM model for the DeepCareerMatch backend.
 Database: SQLite (file: backend/career_match.db)
 """
 
+import os
 from sqlalchemy import create_engine, Column, Integer, Float, Boolean, String, Text
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 # ── Database URL ──────────────────────────────────────────────────────────────
-DATABASE_URL = "sqlite:///./career_match.db"
+_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "career_match.db")
+DATABASE_URL = f"sqlite:///{_DB_PATH}"
 
 engine = create_engine(
     DATABASE_URL,

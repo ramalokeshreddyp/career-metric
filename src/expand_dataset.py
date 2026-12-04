@@ -79,7 +79,7 @@ def generate_profile(student_id: str) -> dict:
 
     internship = int(random.random() < 0.52)
     num_projects = int(np.clip(np.random.poisson(2.5), 0, 10))
-    dsa_choices = ["Poor", "Average", "Good", "Excellent"]
+    dsa_choices = [0, 1, 2, 3]
     dsa_weights = [0.15, 0.35, 0.35, 0.15]
     dsa_rating = random.choices(dsa_choices, weights=dsa_weights)[0]
     prep_duration = int(np.clip(np.random.normal(5, 2.5), 0, 12))
@@ -90,7 +90,7 @@ def generate_profile(student_id: str) -> dict:
         p = weights.get(sk, 0.3)
         skills[sk] = int(random.random() < p)
 
-    dsa_num = {"Poor": 0.0, "Average": 0.33, "Good": 0.67, "Excellent": 1.0}[dsa_rating]
+    dsa_num = {0: 0.0, 1: 0.33, 2: 0.67, 3: 1.0}[dsa_rating]
 
     outcome = generate_outcome(
         cgpa, backlogs, internship, num_projects,

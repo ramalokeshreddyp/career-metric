@@ -41,7 +41,7 @@ class ProfileSubmit(BaseModel):
     # Certifications & Prep
     num_certifications: int = Field(0, ge=0)
     target_role: str = Field(..., description="Desired career role")
-    prep_duration_months: int = Field(1, ge=1, description="Months of preparation so far")
+    prep_duration_months: int = Field(1, ge=0, description="Months of preparation so far")
 
     # Profile type
     is_senior: bool = Field(False, description="True if the student has already graduated/placed")
@@ -84,6 +84,7 @@ class TopMatch(BaseModel):
     student_id: str
     similarity: float
     role: str
+    target_role: Optional[str] = None
     outcome: str
     cgpa: float
 
@@ -101,6 +102,9 @@ class ProfileSubmitResponse(BaseModel):
     profile_id: int
     message: str
     recommendations: Optional[List[Dict[str, Any]]] = None
+    matches: Optional[List[Dict[str, Any]]] = None
+    missing_skills: List[str] = []
+    recommended_path: str = ""
 
 
 class ProfileResponse(BaseModel):

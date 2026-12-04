@@ -1,8 +1,10 @@
-# 🎓 Deep Learning Career Profile Matching
+# DeepCareerMatch: Deep Learning Career Profile Matching
 
-A metric-learning system that embeds student career profiles into a shared vector space
-so that "similar" profiles (same target role + placed outcome) cluster together.
-Built on PyTorch triplet networks and cosine-similarity retrieval.
+A metric-learning career recommendation system that embeds engineering student profiles onto a unit hypersphere so that similar career trajectories (same `target_role` and `Placed` outcome) cluster together. Built with **PyTorch Triplet Networks**, **FastAPI + SQLite**, and a **React SPA**.
+
+**Institution:** Aditya University, Department of Computer Science and Engineering  
+**Domain:** Artificial Intelligence & Deep Learning  
+**Status:** Complete through **Review 3 (28 Dec 2026)**
 
 ---
 
@@ -10,162 +12,93 @@ Built on PyTorch triplet networks and cosine-similarity retrieval.
 
 ```
 4-2PROJECT/
-├── data/                       # Generated CSVs (auto-created)
-│   ├── student_profiles.csv
-│   ├── train.csv
-│   ├── val.csv
-│   └── test.csv
-├── models/                     # Saved checkpoints
-│   └── best_model.pth
-├── results/                    # Training artefacts
-│   ├── loss_history.json
-│   └── loss_curve.png
+├── data/
+│   ├── student_profiles.csv         # 800 synthetic student profiles
+│   ├── train.csv / val.csv / test.csv  # 560 / 120 / 120 split
+├── models/
+│   ├── best_model.pth               # Review 1 model (dim=32, epoch 97)
+│   └── best_model_dim64.pth         # Review 3 production model (dim=64, epoch 129)
+├── results/
+│   ├── evaluation_results.json      # Review 1 metrics
+│   ├── evaluation_results_r3.json   # Review 3 3-way evaluation
+│   ├── ablation_results.json        # 10-config ablation results
+│   ├── statistical_tests.json       # Bootstrap 95% CI & permutation tests
+│   └── *.png                        # Loss curve, ablation chart, t-SNE, heatmap
 ├── src/
-│   ├── generate_dataset.py     # Step 1 — synthetic data generation
-│   ├── preprocessing.py        # Step 2 — encoding & splitting
-│   ├── baseline.py             # Step 3 — cosine-similarity baseline
-│   ├── model.py                # PyTorch model definitions
-│   ├── triplet_dataset.py      # Triplet sampling Dataset
-│   └── train.py                # Step 4 — model training
-├── requirements.txt
-└── README.md
+│   ├── generate_dataset.py          # Initial 500-profile generator
+│   ├── expand_dataset.py            # Expands corpus to 800 profiles
+│   ├── preprocessing.py             # StudentProfileEncoder (22-dim) & splitting
+│   ├── baseline.py                  # Raw-feature cosine similarity baseline
+│   ├── model.py                     # ProfileEncoder, TripletLoss, TripletNet
+│   ├── triplet_dataset.py           # Triplet sampling Dataset
+│   ├── train.py / train_dim64.py    # Training scripts (dim=32 / dim=64)
+│   ├── siamese_model.py             # SiameseNet + ContrastiveLoss
+│   ├── hard_negative_mining.py      # Periodic semi-hard negative mining
+│   ├── ablation_study.py            # Controlled ablation across dim, margin, arch
+│   ├── evaluate.py / evaluate_dim64.py  # P@K, R@K, NDCG@K, MRR
+│   ├── statistical_tests.py         # Bootstrap 95% CI & permutation tests
+│   ├── visualize.py                 # t-SNE & pairwise similarity plots
+│   ├── recommend.py                 # CLI recommendation & skill-gap engine
+│   ├── run_pipeline.py              # End-to-end ML pipeline runner
+│   └── final_check.py               # Review 3 verification check
+├── backend/
+│   ├── main.py                      # FastAPI server (9 REST routes)
+│   ├── database.py                  # SQLAlchemy + SQLite (`career_match.db`)
+│   ├── schemas.py                   # Pydantic request/response models
+│   └── ml_engine.py                 # PyTorch inference & skill-gap wrapper
+├── frontend/
+│   └── index.html                   # Standalone React 18 CDN SPA (zero build step)
+├── docs/
+│   ├── 01_Title_Review.md
+│   ├── 02_Literature_Review.md
+│   ├── 03_Methodology.md / 05_Methodology_Review2.md / 08_Methodology_Review3.md
+│   ├── 04_Review1_Presentation.html / 06_Review2_Presentation.html / 07_Review3_Presentation.html
+│   └── 07_Research_Paper.md         # Full IEEE research manuscript
+├── PROJECT_PLAN.md
+├── PROGRESS.md
+└── requirements.txt
 ```
 
 ---
 
-## Setup
+## Setup & Running
 
-### 1. Create and activate a virtual environment
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
-```
-
-### 2. Install dependencies
-
+### 1. Install Dependencies
 ```bash
 pip install -r requirements.txt
+pip install -r backend/requirements_backend.txt
 ```
 
-> **PyTorch note:** For GPU support install the appropriate CUDA-enabled wheel first:
-> ```bash
-> pip install torch --index-url https://download.pytorch.org/whl/cu121
-> ```
-
----
-
-## Running the Pipeline (in order)
-
-### Step 1 — Generate the dataset
-
+### 2. Run the ML Pipeline & Review 3 Scripts
 ```bash
-python src/generate_dataset.py
+python src/run_pipeline.py
+python -u src/ablation_study.py
+python -u src/train_dim64.py
+python -u src/evaluate_dim64.py
+python -u src/statistical_tests.py
+python -u src/final_check.py
 ```
 
-Produces `data/student_profiles.csv` with 500 synthetic student profiles whose
-placement outcomes are correlated with CGPA, internship status, DSA rating, and project count.
-
----
-
-### Step 2 — Preprocess & split
-
+### 3. Run the Live Web Application (Backend + Frontend)
+Start the FastAPI backend from the project root (or from `backend/`):
 ```bash
-python src/preprocessing.py
+uvicorn backend.main:app --reload --port 8000
 ```
-
-Fits a `StudentProfileEncoder` on the full dataset, encodes feature vectors
-(4 normalised + 1 DSA ordinal + 10 binary + 7 one-hot = **22 dimensions**),
-and writes stratified `train.csv`, `val.csv`, `test.csv` splits to `data/`.
+API docs are available at `http://localhost:8000/docs`.  
+Open `frontend/index.html` directly in your browser (or via any static server) to submit profiles and view live top-5 senior matches, missing skills, and recommended career roadmaps.
 
 ---
 
-### Step 3 — Run the cosine-similarity baseline
+## Key Verified Results
 
-```bash
-python src/baseline.py
-```
+### Review 1 Benchmark (500 profiles, `dim=32`, 100 epochs)
+- **Precision@5:** `0.4763` vs `0.3684` baseline (**+29.3% relative**)
+- **NDCG@5:** `0.4743` vs `0.3844` baseline (**+23.4% relative**)
+- **Recall@5:** `0.1394` vs `0.0997` baseline (**+39.8% relative**)
 
-Computes Mean Precision@5 over the test set using cosine similarity in the raw
-feature space. Use this number as the benchmark to beat with the trained model.
-
----
-
-### Step 4 — Train the embedding network
-
-```bash
-python src/train.py
-```
-
-Trains a `ProfileEncoder` (MLP → L2-normalised embedding) via triplet loss for
-100 epochs. Outputs:
-
-| Artefact | Location |
-|---|---|
-| Best model checkpoint | `models/best_model.pth` |
-| Per-epoch loss history | `results/loss_history.json` |
-| Loss curve plot | `results/loss_curve.png` |
-
----
-
-## Model Architecture
-
-```
-Input (22)
-  │
-  ├─ Linear(22 → 128) → ReLU → BatchNorm1d → Dropout(0.3)
-  ├─ Linear(128 → 64) → ReLU → BatchNorm1d → Dropout(0.3)
-  └─ Linear(64 → 32)  → L2-normalise
-         │
-  Embedding ℝ³²  (unit norm)
-```
-
-**Triplet loss**: `max(d(a,p)² − d(a,n)² + margin, 0)` with margin = 1.0
-and Euclidean distance.
-
----
-
-## Feature Vector Layout (22 dimensions)
-
-| # | Feature | Encoding |
-|---|---|---|
-| 0 | CGPA | min-max → [0, 1] |
-| 1 | num\_projects | min-max → [0, 1] |
-| 2 | prep\_duration\_months | min-max → [0, 1] |
-| 3 | num\_certifications | min-max → [0, 1] |
-| 4 | dsa\_rating | ordinal {0, 0.33, 0.67, 1.0} |
-| 5–14 | binary skills + internship | kept as {0, 1} |
-| 15–21 | target\_role | one-hot (7 classes) |
-
----
-
-## Triplet Sampling Strategy
-
-| Role | Definition |
-|---|---|
-| Anchor | Any training profile |
-| Positive | Same `target_role` **AND** `outcome == "Placed"` |
-| Negative | Different `target_role` **OR** `outcome == "Not Placed"` |
-
----
-
-## Upcoming Modules
-
-- `evaluate.py` — Precision@K / Recall@K with trained embeddings vs baseline
-- `visualise.py` — UMAP projection of the embedding space
-- `api/` — FastAPI inference endpoint
-- `db/` — SQLAlchemy + PostgreSQL profile store
-
----
-
-## Requirements
-
-See [`requirements.txt`](requirements.txt).
-
-```
-torch · numpy · pandas · scikit-learn · matplotlib
-umap-learn · fastapi · uvicorn · sqlalchemy · psycopg2-binary
-```
+### Review 3 Benchmark (800 profiles, `dim=64`, 150 epochs)
+- **Precision@5:** `0.4150` vs `0.3550` baseline (**+16.9%**, 95% CI `[0.3667, 0.4633]`, permutation $p = 0.044$)
+- **NDCG@5:** `0.4130` vs `0.3520` baseline (**+17.3%**, 95% CI `[0.3644, 0.4637]`, permutation $p = 0.040$)
+- **Precision@3:** `0.4361` vs `0.3444` baseline (**+26.6%**)
+- **Recall@10:** `0.1500` vs `0.1356` baseline (**+10.6%**)
+- **MRR:** `0.5610` vs `0.5158` baseline (**+8.8%**)

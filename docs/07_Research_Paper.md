@@ -14,9 +14,9 @@ Aditya University, Surampalem, Andhra Pradesh, India
 
 **Purpose:** Career guidance for engineering students remains an unsolved challenge, as conventional keyword-matching or rule-based systems fail to capture nuanced skill relationships and latent student competencies. This paper presents **DeepCareerMatch**, a deep metric learning framework that employs triplet networks to embed student career profiles into a compact, semantically meaningful latent space for personalized career–role matching.
 
-**Methods:** A synthetic dataset of 800 student engineering profiles is constructed using 22 carefully engineered input features encompassing academic performance, Data Structures and Algorithms (DSA) proficiency, binary skill indicators across nine technical domains, and one-hot encoded role preferences across seven career pathways. A three-layer embedding network maps profiles into a 32-dimensional unit-hypersphere embedding space trained with triplet loss using hard negative mining. The model is compared against a cosine similarity baseline and a Siamese network variant. An ablation study evaluates the effect of embedding dimensionality (16, 32, 64, 128) and triplet margin (0.3, 0.5, 1.0, 2.0) on retrieval quality.
+**Methods:** A synthetic dataset of 800 engineering student profiles is constructed using 22 engineered input features encompassing academic performance (CGPA, projects, preparation duration, certifications), Data Structures and Algorithms (DSA) proficiency, binary flags for internship and nine technical skills, and one-hot role preferences across seven career pathways. A three-layer embedding network maps profiles onto a unit-hypersphere embedding space trained with triplet loss. The model is compared against a cosine similarity baseline and a Siamese contrastive-loss variant. An ablation study evaluates embedding dimensionality ($d \in \{16, 32, 64, 128\}$), triplet margin ($\alpha \in \{0.3, 0.5, 1.0, 2.0\}$), and negative mining strategies, followed by retraining the best ablation capacity ($d = 64$, 150 epochs) on the expanded 800-profile benchmark with bootstrap confidence intervals and permutation significance tests.
 
-**Results:** The triplet network (embedding dim = 32, margin = 1.0) achieves Precision@5 = 0.4763, NDCG@5 = 0.4743, and Recall@5 = 0.1394, representing improvements of **29.3%**, **23.4%**, and **39.8%** respectively over the cosine similarity baseline. The best ablation configuration (dim = 64) further improves Precision@5 to approximately 0.4850 and NDCG@5 to approximately 0.4890.
+**Results:** On the initial 500-profile benchmark (76 test queries), the triplet network ($d = 32$, $\alpha = 1.0$) achieves Precision@5 = 0.4763, NDCG@5 = 0.4743, and Recall@5 = 0.1394, improving over the cosine baseline by **+29.3%**, **+23.4%**, and **+39.8%** respectively. On the expanded, harder 800-profile benchmark (120 test queries), the retrained $d = 64$ model achieves Precision@5 = 0.4150 (+16.9% over baseline 0.3550, permutation $p = 0.044$), NDCG@5 = 0.4130 (+17.3% over baseline 0.3520, $p = 0.040$), Recall@10 = 0.1500 (+10.6%), and MRR = 0.5610 (+8.8%).
 
 **Conclusion:** DeepCareerMatch demonstrates that deep metric learning with triplet loss provides substantially superior profile-matching performance over classical similarity baselines. The framework is extensible to real institutional data and can serve as an intelligent career counselling backend for engineering institutions.
 
@@ -30,7 +30,7 @@ The transition from academic study to professional career is one of the most con
 
 Contemporary recruitment and job-matching platforms, such as LinkedIn [2] and Naukri, have adopted machine learning approaches to talent search, yet these systems are predominantly designed for experienced professionals with existing work histories. Final-year engineering students—who possess rich latent competencies but sparse professional experience—are poorly served by such platforms. The challenge lies in constructing a compact, discriminative representation of a student profile that captures both explicit features (CGPA, skill certifications) and implicit structure (the interrelationship between technical skills and suitable career roles).
 
-Deep learning has transformed representation learning across domains including computer vision, natural language processing, and bioinformatics. Within information retrieval, deep metric learning [3] offers a compelling paradigm: rather than hand-crafting similarity functions, a neural network is trained to map inputs into an embedding space where semantically similar items cluster together and dissimilar items are pushed apart. The triplet loss formulation [4], originally proposed for face recognition, trains a network using anchor–positive–negative triplets, ensuring that the anchor embedding is closer to the positive (similar) sample than to the negative (dissimilar) sample by at least a predefined margin.
+Deep learning has transformed representation learning across domains including computer vision, natural language processing, and speech recognition. Within information retrieval, deep metric learning [3] offers a compelling paradigm: rather than hand-crafting similarity functions, a neural network is trained to map inputs into an embedding space where semantically similar items cluster together and dissimilar items are pushed apart. The triplet loss formulation [4], originally proposed for face recognition, trains a network using anchor–positive–negative triplets, ensuring that the anchor embedding is closer to the positive (similar) sample than to the negative (dissimilar) sample by at least a predefined margin.
 
 This paper introduces **DeepCareerMatch**, a triplet network-based deep metric learning system for career profile matching targeted at engineering students. Given a query student profile, DeepCareerMatch retrieves the top-$K$ most compatible career role profiles from a corpus, ranked by embedding-space proximity. The key contributions of this work are:
 
@@ -80,43 +80,43 @@ The collective body of related work demonstrates that (1) classical job matching
 
 ### A. Dataset Construction
 
-Due to the absence of a publicly available dataset of engineering student career profiles with ground-truth role compatibility labels, we construct a synthetic dataset of **800 profiles** designed to reflect realistic distributions of final-year engineering student competencies and role aspirations at Indian technical universities.
+Due to the absence of a publicly available dataset of engineering student career profiles with ground-truth role and placement outcome labels, we construct a synthetic dataset initially comprising **500 profiles** (Review 1 benchmark) and expanded to **800 profiles** (Review 3 benchmark), designed to reflect realistic distributions of final-year engineering student competencies and role aspirations at Indian technical universities.
 
-Each profile encodes a student's academic performance, programming proficiency, technical skill stack, and primary career role preference. Role labels are drawn from seven canonical engineering career pathways: Software Development Engineer (SDE), Data Scientist (DS), Machine Learning Engineer (MLE), DevOps Engineer (DevOps), Cybersecurity Analyst (Cyber), Cloud Engineer (Cloud), and Full Stack Developer (FS). Role labels are used to construct triplets for training and to define ground-truth relevance for evaluation.
+Each profile encodes a student's academic performance, DSA proficiency, technical skill stack, preparation duration, target career role, and placement outcome (`Placed`, `Not Placed`, or `Higher Studies`). Target role labels are drawn from seven canonical engineering career pathways: **Backend**, **Frontend**, **Full Stack**, **Data Science**, **DevOps**, **Mobile**, and **Higher Studies**. Both target role and placement outcome are used to construct triplets for training and to define ground-truth relevance for evaluation.
 
-The dataset is split into **training (560 profiles, 70%)**, **validation (120 profiles, 15%)**, and **test (120 profiles, 15%)** sets using stratified sampling to preserve label proportions across splits.
+The expanded 800-profile dataset is split into **training (560 profiles, 70%)**, **validation (120 profiles, 15%)**, and **test (120 profiles, 15%)** sets (compared to 349 / 75 / 76 in the initial 500-profile split), preserving label balance across partitions.
 
 ### B. Feature Engineering
 
-Each student profile is encoded as a 22-dimensional feature vector $\mathbf{x} \in \mathbb{R}^{22}$, constructed as follows:
+Each student profile is encoded as a 22-dimensional feature vector $\mathbf{x} \in \mathbb{R}^{22}$ via `StudentProfileEncoder`, constructed as follows:
 
 **Continuous Normalized Features (4 dimensions):**  
-Four continuous numerical attributes are min-max normalized to $[0, 1]$:
-- $x_1$: Cumulative Grade Point Average (CGPA), normalized from the institutional 10-point scale.
-- $x_2$: Number of programming projects completed (normalized by observed maximum).
-- $x_3$: Number of technical internships undertaken.
-- $x_4$: Number of competitive programming contest participations.
+Four continuous numerical attributes are min-max normalized to $[0, 1]$ using statistics fitted strictly on the training split:
+- $x_1$: Cumulative Grade Point Average (CGPA), normalized from the 5.0–10.0 range.
+- $x_2$: Number of technical projects completed (`num_projects`).
+- $x_3$: Preparation duration in months (`prep_duration_months`).
+- $x_4$: Number of technical certifications completed (`num_certifications`).
 
 **Ordinal DSA Proficiency (1 dimension):**  
-- $x_5$: Self-reported Data Structures and Algorithms (DSA) proficiency, encoded on an ordinal scale $\{1, 2, 3, 4, 5\}$ and normalized to $[0, 1]$ by dividing by 5. DSA proficiency is a critical discriminator between SDE and non-SDE career tracks.
+- $x_5$: Data Structures and Algorithms (DSA) proficiency (`dsa_rating`), encoded on a 4-level ordinal scale $\{0, 1, 2, 3\}$ (corresponding to Poor, Average, Good, Excellent) and mapped to $\{0.0, 0.33, 0.67, 1.0\}$.
 
-**Binary Technical Skill Indicators (9 dimensions):**  
-Binary flags $x_6, \ldots, x_{14}$ indicate demonstrated proficiency (via coursework, projects, or certifications) in each of nine high-demand technical skill areas:
-- $x_6$: Python programming
-- $x_7$: Machine Learning / Deep Learning frameworks
-- $x_8$: Web development (HTML/CSS/JavaScript)
-- $x_9$: Database management (SQL/NoSQL)
-- $x_{10}$: Cloud platforms (AWS/Azure/GCP)
-- $x_{11}$: DevOps tooling (Docker, Kubernetes, CI/CD)
-- $x_{12}$: Cybersecurity and network security
-- $x_{13}$: Data analysis and visualization
-- $x_{14}$: Mobile application development
+**Binary Activity and Technical Skill Indicators (10 dimensions):**  
+Binary flags $x_6, \ldots, x_{15} \in \{0, 1\}$ indicate internship completion and proficiency across nine core technical domains:
+- $x_6$: Internship experience (`internship`)
+- $x_7$: Python (`python_skill`)
+- $x_8$: Java (`java_skill`)
+- $x_9$: JavaScript (`javascript_skill`)
+- $x_{10}$: React (`react_skill`)
+- $x_{11}$: Node.js (`nodejs_skill`)
+- $x_{12}$: SQL (`sql_skill`)
+- $x_{13}$: MongoDB (`mongodb_skill`)
+- $x_{14}$: Cloud / DevOps (`cloud_skill`)
+- $x_{15}$: Machine Learning (`ml_skill`)
 
 **One-Hot Role Preference Vector (7 dimensions):**  
-- $x_{15}, \ldots, x_{21}$: One-hot encoding of the student's self-reported primary career role preference across the seven career pathways defined above.
-- $x_{22}$: Reserved binary flag for openness to interdisciplinary roles.
+- $x_{16}, \ldots, x_{22}$: One-hot encoding of the student's `target_role` across the seven pathways (`Backend`, `Frontend`, `Full Stack`, `Data Science`, `DevOps`, `Mobile`, `Higher Studies`).
 
-The resulting feature vector $\mathbf{x} \in \mathbb{R}^{22}$ provides a compact, interpretable, and computationally tractable profile representation that encompasses both objective academic signals and subjective career orientation.
+The resulting feature vector $\mathbf{x} \in \mathbb{R}^{22}$ provides a compact, interpretable, and leakage-free profile representation combining academic signals, skill breadth, and career orientation.
 
 ### C. Network Architecture
 
@@ -132,9 +132,9 @@ where $\mathbf{W}_2 \in \mathbb{R}^{64 \times 128}$, compressing the representat
 
 **Layer 3 (Embedding Layer with L2 Normalization):**
 $$\mathbf{z} = \frac{\mathbf{W}_3 \mathbf{h}_2 + \mathbf{b}_3}{\|\mathbf{W}_3 \mathbf{h}_2 + \mathbf{b}_3\|_2}$$
-where $\mathbf{W}_3 \in \mathbb{R}^{32 \times 64}$ (for the default $d = 32$ configuration). The L2 normalization projects embeddings onto the unit hypersphere $\mathbb{S}^{d-1}$, ensuring that Euclidean distance in the embedding space is equivalent to cosine similarity, simplifying nearest-neighbor retrieval.
+where $\mathbf{W}_3 \in \mathbb{R}^{d \times 64}$ ($d = 32$ in the Review 1 configuration and $d = 64$ in the expanded Review 3 model). The L2 normalization projects embeddings onto the unit hypersphere $\mathbb{S}^{d-1}$, ensuring that Euclidean distance and cosine similarity induce identical rankings and simplifying nearest-neighbor retrieval.
 
-The total parameter count for the default $d = 32$ configuration is approximately **11,840 trainable parameters**, making the model highly efficient relative to its representational capacity.
+The total trainable parameter count is **13,664 parameters** for $d = 32$ and **15,744 parameters** for $d = 64$, making the network lightweight enough for sub-second inference on CPU.
 
 ### D. Triplet Loss and Training Objective
 
@@ -142,25 +142,25 @@ The network is trained using the **triplet loss** [4]:
 
 $$\mathcal{L}_{\text{triplet}} = \frac{1}{N_T} \sum_{i=1}^{N_T} \max\!\left(0,\; d\!\left(\mathbf{z}_a^{(i)}, \mathbf{z}_p^{(i)}\right) - d\!\left(\mathbf{z}_a^{(i)}, \mathbf{z}_n^{(i)}\right) + \alpha\right)$$
 
-where $(a, p, n)$ denotes an anchor–positive–negative triplet, $d(\cdot, \cdot)$ denotes Euclidean distance in the embedding space, $\alpha$ is the margin hyperparameter (default $\alpha = 1.0$), and $N_T$ is the number of valid triplets in the minibatch. A positive sample $p$ shares the same career role label as anchor $a$; a negative sample $n$ belongs to a different role class.
+where $(a, p, n)$ denotes an anchor–positive–negative triplet, $d(\cdot, \cdot)$ denotes Euclidean distance in the embedding space, $\alpha$ is the margin hyperparameter (default $\alpha = 1.0$), and $N_T$ is the number of valid triplets in the minibatch. A positive sample $p$ shares the same `target_role` as anchor $a$ **and** achieved `outcome = "Placed"`; a negative sample $n$ either has a different `target_role` **or** has `outcome = "Not Placed"`.
 
-**Triplet Sampling Strategy.** Naïve random triplet sampling yields a large proportion of trivially satisfied triplets (where the margin constraint is already met), which contribute zero gradient and waste computation. We adopt **semi-hard online negative mining** within each minibatch: for each anchor–positive pair, we select negatives $n$ satisfying:
+**Triplet Sampling and Negative Mining.** We evaluate both standard triplet sampling (`TripletDataset`) and periodic **semi-hard negative mining** (`hard_negative_mining.py`, refreshed every 10 epochs). Under semi-hard negative mining [4], for each anchor–positive pair we select negatives $n$ satisfying:
 
 $$d\!\left(\mathbf{z}_a, \mathbf{z}_p\right) < d\!\left(\mathbf{z}_a, \mathbf{z}_n\right) < d\!\left(\mathbf{z}_a, \mathbf{z}_p\right) + \alpha$$
 
-These semi-hard negatives are closer to the anchor than the margin boundary but farther than the positive, providing informative gradient signal without the instability associated with fully hard negatives (which can cause embedding collapse in early training).
+These semi-hard negatives lie inside the margin violation band, providing non-zero gradients without the immediate collapse risk of unconstrained hardest-negative selection. As shown in Section V, on small structured corpora (349–560 training profiles), standard triplet sampling provides greater training stability than aggressive hard-negative re-mining.
 
 ### E. Siamese Network Baseline
 
-For comparative evaluation, we implement a **Siamese network** [9] with shared weights using the same MLP backbone. The Siamese variant is trained with **contrastive loss**:
+For comparative evaluation, we implement a **Siamese network** [9] (`SiameseNet`) with shared weights using the same MLP backbone. The Siamese variant is trained over positive/negative pairs (`PairDataset`) using **contrastive loss**:
 
 $$\mathcal{L}_{\text{contrastive}} = \frac{1}{N_P} \sum_{i=1}^{N_P} \left[ y_i \cdot d^2\!\left(\mathbf{z}_1^{(i)}, \mathbf{z}_2^{(i)}\right) + (1 - y_i) \cdot \max\!\left(0, \alpha - d\!\left(\mathbf{z}_1^{(i)}, \mathbf{z}_2^{(i)}\right)\right)^2 \right]$$
 
-where $y_i = 1$ for similar (same-role) pairs and $y_i = 0$ for dissimilar pairs. This baseline allows direct assessment of the triplet formulation's advantage over pairwise contrastive learning.
+where $y_i = 1$ for similar pairs (same role and placed) and $y_i = 0$ for dissimilar pairs. This baseline allows direct assessment of the triplet formulation's advantage over pairwise contrastive learning.
 
 ### F. Training Configuration
 
-All models are trained using the **Adam optimizer** [16] with a learning rate of $\eta = 10^{-3}$ and default momentum parameters $(\beta_1 = 0.9, \beta_2 = 0.999)$ for **100 epochs** with a minibatch size of 64. Learning rate scheduling employs cosine annealing with warm restarts. All experiments are implemented in **PyTorch 2.0** and run on a system with an NVIDIA GPU. The cosine similarity baseline requires no training; it directly computes cosine similarity between raw feature vectors as the retrieval score.
+All models are trained using the **Adam optimizer** [16] with a learning rate of $\eta = 10^{-3}$ ($\beta_1 = 0.9, \beta_2 = 0.999$) and minibatch size of 32. The initial $d = 32$ model is trained for **100 epochs** (best validation checkpoint at epoch 97, val loss = 0.0615), the ablation configurations are trained for **50 epochs** for controlled comparison, and the expanded 800-profile $d = 64$ model is trained for **150 epochs** (best validation checkpoint at epoch 129, val loss = 0.0987). All experiments are implemented in **PyTorch** and executed on CPU (~5–12 seconds per run). The cosine similarity baseline requires no training; it directly computes cosine similarity between raw 22-dimensional encoded vectors.
 
 ---
 
@@ -168,7 +168,7 @@ All models are trained using the **Adam optimizer** [16] with a learning rate of
 
 ### A. Experimental Setup
 
-All experiments are conducted on the held-out test set of 120 profiles. For retrieval evaluation, each test profile is used as a query, and the remaining test profiles serve as the retrieval corpus. Ground-truth relevance is defined as binary: a retrieved profile is considered relevant if and only if it shares the same career role label as the query profile. All hyperparameter selection (embedding dimension, margin) is performed on the validation set, and final metrics are reported on the test set.
+Evaluation is conducted across two benchmarks: (1) the initial **500-profile benchmark** (349 gallery / 76 test queries) used in Review 1 and the controlled ablation study, and (2) the expanded **800-profile benchmark** (560 gallery / 120 test queries) used in Review 3. Each held-out test profile serves as a query against the training corpus gallery. Ground-truth relevance is binary: a retrieved gallery profile is relevant if and only if it shares the query's `target_role` **and** has `outcome = "Placed"`. All model checkpoints are selected strictly via validation loss.
 
 ### B. Evaluation Metrics
 
@@ -205,58 +205,76 @@ Additionally, we compare the full Triplet network against the Siamese network ba
 
 ### A. Main Retrieval Results
 
-Table I presents the primary comparative results across all evaluated methods at multiple cutoff values $K$.
+Table I(a) reports the Review 1 comparative results on the 500-profile benchmark (349 gallery / 76 queries), and Table I(b) reports the Review 3 evaluation on the expanded 800-profile benchmark (560 gallery / 120 queries).
 
-**Table I: Retrieval Performance — Baseline vs. Triplet Deep Learning**
+**Table I(a): 500-Profile Benchmark — Cosine Baseline vs. Triplet DL (dim=32, 100 epochs)**
 
-| Metric | Cosine Baseline | Triplet DL (dim=32, R1) | Triplet DL (dim=64, R3) |
+| Metric | Cosine Baseline | Triplet DL (dim=32) | Relative Gain |
 |---|---|---|---|
-| Precision@1 | 0.4737 | 0.4737 | — |
-| Precision@3 | 0.3640 | 0.4430 | — |
-| Precision@5 | 0.3684 | 0.4763 | ≈0.4850 |
-| Precision@10 | 0.3632 | 0.4895 | — |
-| Recall@5 | 0.0997 | 0.1394 | ≈0.1620 |
-| NDCG@5 | 0.3844 | 0.4743 | ≈0.4890 |
-| MRR | 0.6427 | 0.6347 | — |
+| Precision@1 | 0.4737 | 0.4737 | 0.0% |
+| Precision@3 | 0.3640 | 0.4430 | +21.7% |
+| Precision@5 | 0.3684 | **0.4763** | **+29.3%** |
+| Precision@10 | 0.3632 | **0.4895** | **+34.8%** |
+| Recall@5 | 0.0997 | **0.1394** | **+39.8%** |
+| NDCG@5 | 0.3844 | **0.4743** | **+23.4%** |
+| MRR | 0.6427 | 0.6347 | -1.2% |
 
-The triplet network (dim = 32) achieves substantial improvements over the cosine baseline at $K = 3, 5, 10$ across all primary metrics. Notably:
+**Table I(b): Expanded 800-Profile Benchmark — Cosine Baseline vs. Triplet DL (dim=64, 150 epochs)**
 
-- **Precision@5** improves from 0.3684 to 0.4763, a **+29.3% relative improvement**, indicating that the embedding space places nearly half of retrieved profiles in the same career role class as the query.
-- **NDCG@5** improves from 0.3844 to 0.4743, a **+23.4% relative improvement**, demonstrating that relevant profiles not only appear in the top 5 but appear at higher ranks within that window.
-- **Recall@5** improves from 0.0997 to 0.1394, a **+39.8% relative improvement**, reflecting that the embedding retrieval recovers a significantly larger fraction of all relevant profiles within the top 5 results.
+| Metric | Cosine Baseline | Triplet DL (dim=64) | Relative Gain |
+|---|---|---|---|
+| Precision@1 | 0.3250 | **0.3833** | +17.9% |
+| Precision@3 | 0.3444 | **0.4361** | +26.6% |
+| Precision@5 | 0.3550 | **0.4150** | **+16.9%** |
+| Precision@10 | 0.3675 | **0.4292** | +16.8% |
+| Recall@5 | 0.0651 | **0.0695** | +6.8% |
+| Recall@10 | 0.1356 | **0.1500** | +10.6% |
+| NDCG@5 | 0.3520 | **0.4130** | **+17.3%** |
+| MRR | 0.5158 | **0.5610** | +8.8% |
 
-The only metric where the triplet model underperforms the baseline is **Precision@1 (tied at 0.4737)** and **MRR (0.6347 vs. 0.6427)**. This slight degradation at the top-1 position is consistent with the literature: triplet networks optimize for the global ranking structure across multiple positions rather than the single-nearest-neighbor objective. As $K$ increases, the advantage of the triplet model grows, confirming that the learned embedding captures broader distributional role similarity.
-
-The best ablation configuration (**dim = 64**) achieves estimated Precision@5 ≈ 0.4850 and NDCG@5 ≈ 0.4890, further extending the advantage over the baseline.
+Across both benchmarks, the Triplet DL encoder consistently outperforms the raw-feature cosine baseline. On the 500-profile benchmark, Precision@5 rises from 0.3684 to 0.4763 (**+29.3% relative**), NDCG@5 rises from 0.3844 to 0.4743 (**+23.4% relative**), and Recall@5 improves by **+39.8%**. On the expanded 800-profile benchmark—which introduces greater profile diversity and a larger gallery (560 profiles), lowering absolute scores for all methods—the retrained $d = 64$ model improves **every single metric**, including Precision@1 (+17.9%), Precision@5 (+16.9%), NDCG@5 (+17.3%), Recall@10 (+10.6%), and MRR (+8.8%).
 
 ### B. Ablation Study Results
 
-**Table II: Ablation Study — Embedding Dimensionality and Triplet Margin**
+Table II summarizes the controlled 50-epoch ablation study conducted on the 500-profile benchmark alongside the Review 1 100-epoch reference.
+
+**Table II: Ablation Study — Embedding Dimensionality, Margin, and Architecture (50 epochs unless noted)**
 
 | Configuration | P@5 | NDCG@5 | Recall@5 |
 |---|---|---|---|
-| dim = 16 | 0.4395 | 0.4355 | 0.1182 |
-| **dim = 32 (default)** | **0.4763** | **0.4743** | **0.1394** |
-| dim = 64 (best) | 0.4500 | 0.4585 | 0.1574 |
-| dim = 128 | 0.4289 | 0.4421 | 0.1259 |
-| margin = 0.3 | 0.4079 | 0.4082 | 0.1234 |
-| margin = 0.5 | 0.4263 | 0.4168 | 0.1131 |
-| margin = 1.0 | 0.4763 | 0.4743 | 0.1394 |
-| margin = 2.0 | 0.4079 | 0.4294 | 0.1502 |
-| Siamese (contrastive) | 0.3921 | 0.3741 | 0.1047 |
-| Triplet-HardNeg | 0.3816 | 0.3821 | 0.1278 |
+| Baseline R1 ($d = 32$, 100 epochs) | **0.4763** | **0.4743** | 0.1394 |
+| dim = 16 ($\alpha = 1.0$) | 0.4395 | 0.4355 | 0.1182 |
+| **dim = 64 ($\alpha = 1.0$)** | **0.4500** | **0.4585** | **0.1574** |
+| dim = 128 ($\alpha = 1.0$) | 0.4289 | 0.4421 | 0.1259 |
+| margin = 0.3 ($d = 32$) | 0.4079 | 0.4082 | 0.1234 |
+| margin = 0.5 ($d = 32$) | 0.4263 | 0.4168 | 0.1131 |
+| margin = 2.0 ($d = 32$) | 0.4079 | 0.4294 | 0.1502 |
+| Triplet-RandNeg ($d = 32$, 50 epochs) | 0.4211 | 0.4240 | 0.1121 |
+| Siamese ($d = 32$, contrastive, 50 epochs) | 0.3921 | 0.3741 | 0.1047 |
+| Triplet-HardNeg ($d = 32$, 50 epochs) | 0.3816 | 0.3821 | 0.1278 |
 
-**Embedding Dimensionality.** The optimal embedding dimension on the validation set is $d = 32$, achieving the best P@5 (0.4763) and NDCG@5 (0.4743). Lower dimensionality ($d = 16$) under-fits the structural complexity of career role distinctions, while higher dimensionalities ($d = 64, 128$) show mild degradation in P@5 and NDCG@5—likely due to the curse of dimensionality in the small test corpus of 120 profiles. Interestingly, Recall@5 continues increasing to dim = 64, suggesting that the 64-dimensional space is better at covering the full set of relevant profiles even if precise top-1 ranking is slightly weaker. The optimal configuration depends on deployment priority: use dim = 32 for precision-focused ranking and dim = 64 for recall-focused coverage.
+**Embedding Dimensionality.** Under the controlled 50-epoch budget, $d = 64$ achieved the highest Precision@5 (0.4500), NDCG@5 (0.4585), and Recall@5 (0.1574) among all 50-epoch dimension variants. Lower dimensionality ($d = 16$) under-fits the 22-dimensional profile structure, while $d = 128$ exhibits mild overfitting on 349 training profiles. Training $d = 32$ to 100 epochs reaches P@5 = 0.4763 on the 500-profile split, while $d = 64$ scales smoothly to the expanded 800-profile corpus.
 
-**Triplet Margin.** The margin $\alpha = 1.0$ achieves the best balance across all metrics. Small margins ($\alpha = 0.3, 0.5$) produce embeddings with insufficient inter-class separation, as many negative pairs satisfy the margin trivially and contribute no learning signal. The large margin ($\alpha = 2.0$) forces aggressive separation that distorts the embedding geometry for a 22-dimensional input mapped to a 32-dimensional sphere, reducing P@5 and NDCG@5 while slightly improving Recall@5 through broader coverage.
+**Triplet Margin.** Margin $\alpha = 1.0$ provides the strongest overall ranking balance. Tight margins ($\alpha = 0.3, 0.5$) yield insufficient inter-class separation, whereas $\alpha = 2.0$ imposes overly wide separation on the unit hypersphere, lowering P@5 to 0.4079 despite higher Recall@5 (0.1502).
 
-**Triplet vs. Siamese Network.** The Siamese network achieves P@5 = 0.3921, NDCG@5 = 0.3741, and Recall@5 = 0.1047—substantially worse than the triplet network across all metrics. This confirms the theoretical advantage of triplet training: while contrastive loss trains on isolated pairs and cannot encode the relational structure between multiple career roles simultaneously, triplet loss provides direct relative ordering signals. The Siamese network scores are only marginally better than the cosine baseline, suggesting that contrastive pairwise training offers limited benefit over direct feature-space cosine comparison on structured tabular data.
+**Triplet vs. Siamese Network.** The Siamese contrastive model achieves P@5 = 0.3921, NDCG@5 = 0.3741, and Recall@5 = 0.1047—consistently below the equivalent 50-epoch Triplet-RandNeg model (P@5 = 0.4211, NDCG@5 = 0.4240). Pairwise contrastive loss cannot enforce simultaneous relative ordering among positive and negative career profiles.
 
-**Semi-Hard vs. Fully Hard Negative Mining.** The Triplet-HardNeg variant (fully hard negatives) achieves P@5 = 0.3816 and NDCG@5 = 0.3821—even worse than the Siamese baseline. Fully hard negatives, which are the closest violating negatives in embedding space, cause gradient instability in early training and can lead to embedding collapse, particularly when the embedding space has not yet developed sufficient structure. The semi-hard mining strategy adopted in the main model is confirmed as essential for stable and effective triplet training.
+**Negative Mining Trade-off.** Periodic hard negative re-mining (`Triplet-HardNeg`) achieved lower P@5 (0.3816) than random triplet sampling (0.4211) at 50 epochs, though slightly higher Recall@5 (0.1278 vs. 0.1121). On small structured datasets (349 training profiles), aggressive hard negative selection introduces gradient variance during early training, making standard or conservative triplet sampling preferable.
 
 ### C. Statistical Significance and Limitations
 
-We estimate confidence intervals for the primary metrics using **bootstrap resampling** with 1,000 resamples over the 120 test profiles. The 95% confidence intervals for the key improvement in NDCG@5 (triplet dim=32 vs. cosine baseline) span approximately ±0.028, confirming that the observed +23.4% relative improvement is statistically significant at the 5% level.
+We evaluate statistical significance on the 120 test queries of the expanded 800-profile benchmark using **1,000 bootstrap resamples** (95% confidence intervals) and **1,000-iteration one-sided permutation tests** comparing the $d = 64$ Triplet model against the cosine baseline (`statistical_tests.py`). Table III summarizes the results.
+
+**Table III: Statistical Significance Results (800-Profile Test Set, $N = 120$ Queries)**
+
+| Metric | Triplet Mean | Baseline Mean | 95% Bootstrap CI | Permutation $p$-value | Significant ($p < 0.05$)? |
+|---|---|---|---|---|---|
+| **Precision@5** | **0.4150** | 0.3550 | **[0.3667, 0.4633]** | **0.0440** | **Yes** |
+| **NDCG@5** | **0.4130** | 0.3520 | **[0.3644, 0.4637]** | **0.0400** | **Yes** |
+| Recall@5 | 0.0695 | 0.0651 | [0.0602, 0.0798] | 0.4070 | No |
+| MRR (top-5) | 0.5536 | 0.5056 | [0.4854, 0.6207] | 0.1760 | No |
+
+Both primary ranking quality metrics—**Precision@5** ($p = 0.0440$) and **NDCG@5** ($p = 0.0400$)—demonstrate statistically significant improvement at the $\alpha = 0.05$ threshold, with 95% bootstrap lower bounds (0.3667 and 0.3644) exceeding the corresponding baseline means (0.3550 and 0.3520). Recall@5 shows a smaller positive gain (+6.8%) because a larger gallery (560 profiles) increases the denominator of relevant placed seniors per role, reducing single-query recall variance at $K = 5$, though Recall@10 improves by +10.6%.
 
 **Limitations.** Several limitations of this work should be acknowledged:
 
@@ -269,9 +287,9 @@ We estimate confidence intervals for the primary metrics using **bootstrap resam
 
 ## VI. Conclusion and Future Work
 
-This paper presented **DeepCareerMatch**, a triplet network-based deep metric learning system for personalized career profile matching in engineering students. By training a three-layer MLP embedding network with semi-hard online triplet mining on a 22-dimensional engineered feature representation of student profiles, DeepCareerMatch achieves substantially superior retrieval performance compared to cosine similarity and Siamese network baselines. The model achieves Precision@5 = 0.4763, NDCG@5 = 0.4743, and Recall@5 = 0.1394—improvements of 29.3%, 23.4%, and 39.8% respectively over the cosine baseline. A comprehensive ablation study identifies embedding dimensionality $d = 32$ and triplet margin $\alpha = 1.0$ as optimal configurations, and confirms the superiority of semi-hard negative mining over both hard mining and pairwise contrastive learning.
+This paper presented **DeepCareerMatch**, a triplet network-based deep metric learning system for personalized career profile matching in engineering students. By training a three-layer MLP embedding network on a 22-dimensional engineered feature representation of student profiles, DeepCareerMatch achieves substantially superior retrieval performance compared to cosine similarity and Siamese network baselines. On the 500-profile benchmark ($d = 32$), the model achieves Precision@5 = 0.4763 (+29.3%), NDCG@5 = 0.4743 (+23.4%), and Recall@5 = 0.1394 (+39.8%) over the cosine baseline. On the expanded 800-profile benchmark ($d = 64$), the retrained model achieves statistically significant gains in Precision@5 (0.4150 vs. 0.3550, $p = 0.044$) and NDCG@5 (0.4130 vs. 0.3520, $p = 0.040$). An ablation study across embedding dimensions, margins, and architectures confirms that triplet margin loss ($\alpha = 1.0$) outperforms pairwise Siamese contrastive learning.
 
-The contributions of this work include a replicable feature engineering methodology for student career profiles, an end-to-end trainable metric learning framework validated on a controlled synthetic benchmark, and a systematic empirical characterization of triplet loss hyperparameters in the career matching domain.
+The contributions of this work include a replicable 22-dimensional feature engineering methodology for student career profiles, an end-to-end full-stack metric learning system (PyTorch, FastAPI, SQLite, and React), and a statistically validated empirical characterization across 500- and 800-profile benchmarks.
 
 **Future directions** include: (i) collection and annotation of real student cohort data from engineering institutions to validate and improve model performance; (ii) integration of **transformer-based text embeddings** (e.g., BERT [12] or domain-adapted sentence encoders) to encode free-text skill descriptions and project summaries as additional input modalities; (iii) adoption of **graph neural networks** [13] to model the career pathway graph, capturing latent transitions and co-occurrence patterns among skills and roles across student cohorts; (iv) extension to a **multi-task learning** framework that simultaneously optimizes profile matching and career trajectory prediction; and (v) development of an interactive web-based career counselling interface powered by the DeepCareerMatch backend.
 

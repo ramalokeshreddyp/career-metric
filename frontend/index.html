@@ -443,7 +443,19 @@ const { useState, useEffect, useCallback } = React;
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const SKILLS_LIST = ["Python","Java","JavaScript","React","Node.js","SQL","MongoDB","Cloud","ML"];
+const SKILL_KEY_MAP = {
+  "Python":     "python_skill",
+  "Java":       "java_skill",
+  "JavaScript": "javascript_skill",
+  "React":      "react_skill",
+  "Node.js":    "nodejs_skill",
+  "SQL":        "sql_skill",
+  "MongoDB":    "mongodb_skill",
+  "Cloud":      "cloud_skill",
+  "ML":         "ml_skill",
+};
 const DSA_OPTIONS  = ["Poor","Average","Good","Excellent"];
+const DSA_INT_MAP  = { "Poor": 0, "Average": 1, "Good": 2, "Excellent": 3 };
 const ROLES        = ["Backend","Frontend","Full Stack","Data Science","DevOps","Mobile","Higher Studies"];
 const API_BASE     = "http://localhost:8000";
 
@@ -525,13 +537,15 @@ function NavBar({ activeTab, setActiveTab }) {
 
 // ─── Home Tab ─────────────────────────────────────────────────────────────────
 
-function HomeTab({ setActiveTab }) {
+function HomeTab({ setActiveTab, backendInfo }) {
+  const embDim = backendInfo?.embedding_dim || 64;
+  const corpusCount = backendInfo?.profiles_indexed ? `${backendInfo.profiles_indexed}` : "800";
   const features = [
     {
       icon: "🧠",
       bg: "rgba(59,130,246,0.15)",
       title: "Triplet Network",
-      desc: "Deep metric learning with anchor–positive–negative triplets to learn a meaningful 32-dimensional embedding space for career profiles."
+      desc: `Deep metric learning with anchor-positive-negative triplets to learn a meaningful ${embDim}-dimensional unit-hypersphere embedding space for career profiles.`
     },
     {
       icon: "🔍",
@@ -547,15 +561,18 @@ function HomeTab({ setActiveTab }) {
     }
   ];
   const stats = [
-    { value: "500+", label: "Profiles" },
-    { value: "7",    label: "Career Roles" },
-    { value: "32",   label: "Dim Embeddings" },
-    { value: "Triplet", label: "Loss Function" }
+    { value: corpusCount, label: "Profiles Indexed" },
+    { value: "7",         label: "Career Roles" },
+    { value: `${embDim}`, label: "Dim Embeddings" },
+    { value: "Triplet",   label: "Loss (margin=1.0)" }
   ];
   return (
     <div>
       <div className="hero">
-        <div className="hero-badge"><span className="pulse" /> Live Demo Ready</div>
+        <div className="hero-badge">
+          <span className="pulse" style={{background: backendInfo?.online ? "var(--success)" : "var(--warning)"}} />
+          {backendInfo?.online ? `Backend Online (${backendInfo.model || "dim=64"})` : "Demo Mode Ready (Start API on :8000 for Live ML)"}
+        </div>
         <h1>DeepCareerMatch</h1>
         <p>AI-Powered Career Profile Matching using Deep Metric Learning &amp; Triplet Networks</p>
         <button className="btn-primary" style={{width:"auto",padding:"12px 32px",margin:"0 auto"}} onClick={() => setActiveTab("Submit Profile")}>
@@ -615,18 +632,37 @@ function SubmitTab({ onResults }) {
     if (!form.name.trim()) { setToast({ msg:"Please enter your name.", type:"error" }); return; }
     if (!form.student_id.trim()) { setToast({ msg:"Please enter your Student ID.", type:"error" }); return; }
 
-    const payload = {
-      name:          form.name,
-      student_id:    form.student_id,
+    const apiPayload = {
+      name:                 form.name.trim(),
+      student_id:           form.student_id.trim(),
+      cgpa:                 parseFloat(form.cgpa),
+      backlogs:             parseInt(form.backlogs),
+      internship:           Boolean(form.internship),
+      num_projects:         parseInt(form.projects),
+      dsa_rating:           DSA_INT_MAP[form.dsa_rating] ?? 1,
+      python_skill:         form.skills.includes("Python"),
+      java_skill:           form.skills.includes("Java"),
+      javascript_skill:     form.skills.includes("JavaScript"),
+      react_skill:          form.skills.includes("React"),
+      nodejs_skill:         form.skills.includes("Node.js"),
+      sql_skill:            form.skills.includes("SQL"),
+      mongodb_skill:        form.skills.includes("MongoDB"),
+      cloud_skill:          form.skills.includes("Cloud"),
+      ml_skill:             form.skills.includes("ML"),
+      num_certifications:   parseInt(form.certifications),
+      target_role:          form.target_role,
+      prep_duration_months: parseInt(form.prep_duration),
+      is_senior:            false
+    };
+
+    // UI display payload retains readable skills array & DSA label
+    const uiProfile = {
+      ...form,
       cgpa:          parseFloat(form.cgpa),
       backlogs:      parseInt(form.backlogs),
-      skills:        form.skills,
-      dsa_rating:    form.dsa_rating,
-      internship:    form.internship,
       projects:      parseInt(form.projects),
       certifications:parseInt(form.certifications),
-      target_role:   form.target_role,
-      prep_duration: parseInt(form.prep_duration)
+      prep_duration: parseInt(form.prep_duration),
     };
 
     setLoading(true);
@@ -634,19 +670,23 @@ function SubmitTab({ onResults }) {
       const res = await fetch(`${API_BASE}/api/profiles/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(apiPayload),
         signal: AbortSignal.timeout(8000)
       });
-      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.detail || `Server returned ${res.status}`);
+      }
       const data = await res.json();
       setDemoMode(false);
-      onResults(payload, data);
+      setToast({ msg: `Live ML match complete (Profile #${data.profile_id})`, type: "success" });
+      onResults(uiProfile, data, false);
     } catch (err) {
-      // Fall back to demo mode
+      // Fall back to demo mode only when backend is unreachable
       setDemoMode(true);
-      setToast({ msg: "Backend unreachable — showing demo results.", type: "error" });
+      setToast({ msg: `Backend unavailable (${err.message}) — showing demo results.`, type: "error" });
       setTimeout(() => {
-        onResults(payload, MOCK_RESULTS);
+        onResults(uiProfile, MOCK_RESULTS, true);
       }, 600);
     } finally {
       setLoading(false);
@@ -795,7 +835,8 @@ function ResultsTab({ profile, results, setActiveTab, demoMode }) {
     );
   }
 
-  const { matches = [], missing_skills = [], recommended_path = "" } = results;
+  const matches = results.matches || results.recommendations || [];
+  const { missing_skills = [], recommended_path = "" } = results;
 
   return (
     <div>
@@ -850,7 +891,7 @@ function ResultsTab({ profile, results, setActiveTab, demoMode }) {
             <div className="match-card-top">
               <div className="match-rank">#{i+1}</div>
               <span className="match-id">{m.student_id}</span>
-              <span className="match-role">{m.target_role}</span>
+              <span className="match-role">{m.target_role || m.role}</span>
               <span className={`outcome-badge ${outcomeClass(m.outcome)}`}>{m.outcome}</span>
             </div>
             <div className="progress-wrap">
@@ -910,10 +951,10 @@ function AboutTab() {
           <h3>🎓 Project Overview</h3>
           <p>
             <strong style={{color:"var(--text)"}}>DeepCareerMatch</strong> is a career guidance system designed for final-year engineering students.
-            It uses a <strong style={{color:"var(--text)"}}>Siamese Triplet Network</strong> trained on historical student profiles to learn a compact
+            It uses a <strong style={{color:"var(--text)"}}>Triplet Network</strong> trained on 800 historical student profiles to learn a compact
             embedding space where similar career trajectories cluster together. Given a junior student's profile,
-            the system retrieves the most similar senior profiles using cosine similarity in the 32-dimensional
-            embedding space and provides actionable skill-gap analysis and personalized roadmaps.
+            the system retrieves the most similar senior profiles using cosine similarity in the 64-dimensional
+            unit-hypersphere embedding space and provides actionable skill-gap analysis and personalized roadmaps.
           </p>
         </div>
 
@@ -922,7 +963,7 @@ function AboutTab() {
           <p>
             A Triplet Network is a deep learning architecture that learns <strong style={{color:"var(--text)"}}>relative similarity</strong> between data
             points. It processes three inputs simultaneously: an <em>Anchor</em> (a student profile), a
-            <em> Positive</em> (a similar profile), and a <em>Negative</em> (a dissimilar one). The network
+            <em> Positive</em> (same target role &amp; placed), and a <em>Negative</em> (different role or not placed). The network
             learns to minimise the distance between the Anchor and Positive while maximising the distance to the Negative.
           </p>
         </div>
@@ -930,27 +971,26 @@ function AboutTab() {
         <div className="about-card">
           <h3>📐 Triplet Loss Function</h3>
           <p>
-            The model is trained using the Triplet Loss: <strong style={{color:"var(--text)"}}>L = max(d(A,P) − d(A,N) + α, 0)</strong>,
-            where α is the margin (set to 0.3). This formulation forces the model to keep positive pairs
-            closer than negative pairs by at least the margin α in the embedding space, creating a
-            geometrically meaningful representation of student career profiles.
+            The model is trained using the Triplet Loss: <strong style={{color:"var(--text)"}}>L = max(d(A,P) - d(A,N) + alpha, 0)</strong>,
+            where alpha is the margin (set to 1.0). This formulation forces the model to keep positive pairs
+            closer than negative pairs by at least the margin alpha in the embedding space, outperforming pairwise Siamese contrastive loss.
           </p>
         </div>
 
         <div className="about-card">
           <h3>⚙️ Feature Engineering</h3>
           <p>
-            Each student profile is encoded into a structured feature vector: numerical attributes (CGPA,
-            projects, certifications, prep duration), categorical embeddings (target role, DSA rating),
-            binary flags (internship, backlogs), and a multi-hot skill vector. This 28-dimensional input
-            is projected to a 32-dimensional L2-normalised embedding using a 3-layer MLP.
+            Each student profile is encoded into a structured <strong style={{color:"var(--text)"}}>22-dimensional</strong> feature vector:
+            4 min-max normalized numerical features (CGPA, projects, prep duration, certifications),
+            1 ordinal DSA rating (0 to 1.0), 10 binary flags (internship + 9 technical skills), and a 7-class one-hot target role vector,
+            projected via a 3-layer MLP (22 -&gt; 128 -&gt; 64 -&gt; 64) with L2 normalization.
           </p>
         </div>
       </div>
 
       {/* Results Table */}
       <div className="about-card" style={{marginBottom:"1.5rem"}}>
-        <h3>📊 Experimental Results</h3>
+        <h3>📊 Experimental Results (800-Profile Test Set, 120 Queries)</h3>
         <table className="results-table" style={{marginTop:"0.5rem"}}>
           <thead>
             <tr>
@@ -963,28 +1003,31 @@ function AboutTab() {
           </thead>
           <tbody>
             <tr>
-              <td>Baseline (Cosine, TF-IDF)</td>
-              <td className="worse">0.3684</td>
-              <td className="worse">0.4112</td>
-              <td className="worse">0.4021</td>
-              <td className="worse">0.3879</td>
+              <td>Cosine Baseline (22-dim raw)</td>
+              <td className="worse">0.3550</td>
+              <td className="worse">0.1356</td>
+              <td className="worse">0.5158</td>
+              <td className="worse">0.3520</td>
             </tr>
             <tr>
-              <td><strong>Triplet Network (Ours)</strong></td>
-              <td className="better">0.4763</td>
-              <td className="better">0.5214</td>
-              <td className="better">0.5183</td>
-              <td className="better">0.4981</td>
+              <td><strong>Triplet Network R3 (dim=64)</strong></td>
+              <td className="better">0.4150</td>
+              <td className="better">0.1500</td>
+              <td className="better">0.5610</td>
+              <td className="better">0.4130</td>
             </tr>
             <tr>
-              <td style={{color:"var(--muted)",fontSize:"0.82rem"}} colSpan={1}>Improvement</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+29.3%</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+26.8%</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+28.9%</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+28.4%</td>
+              <td style={{color:"var(--muted)",fontSize:"0.82rem"}} colSpan={1}>Relative Gain (p &lt; 0.05 on P@5, NDCG@5)</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+16.9%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+10.6%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+8.8%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+17.3%</td>
             </tr>
           </tbody>
         </table>
+        <p style={{marginTop:"0.75rem",fontSize:"0.82rem"}}>
+          Review 1 Benchmark (500 profiles, dim=32): P@5 = 0.4763 vs 0.3684 (+29.3% rel.), NDCG@5 = 0.4743 (+23.4% rel.), Recall@5 = 0.1394 (+39.8% rel.).
+        </p>
       </div>
 
       {/* Links */}
@@ -1025,6 +1068,18 @@ function App() {
   const [results,   setResults]   = useState(null);
   const [profile,   setProfile]   = useState(null);
   const [demoMode,  setDemoMode]  = useState(false);
+  const [backendInfo, setBackendInfo] = useState({ online: false, embedding_dim: 64, profiles_indexed: 800 });
+
+  useEffect(() => {
+    fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(2500) })
+      .then(r => r.ok ? r.json() : null)
+      .then(info => {
+        if (info && info.status === "ok") {
+          setBackendInfo({ online: true, ...info });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleResults = useCallback((submittedProfile, data, isDemo = false) => {
     setProfile(submittedProfile);
@@ -1033,17 +1088,10 @@ function App() {
     setActiveTab("Results");
   }, []);
 
-  // Wrap onResults so SubmitTab can signal demo mode via the toast
-  const handleResultsFromSubmit = useCallback((prof, data) => {
-    // If data matches MOCK_RESULTS, it's demo mode
-    const isDemo = data === MOCK_RESULTS || (data.matches && data.matches[0]?.student_id === "SR2021001");
-    handleResults(prof, data, isDemo);
-  }, [handleResults]);
-
   const renderTab = () => {
     switch (activeTab) {
-      case "Home":           return <HomeTab setActiveTab={setActiveTab} />;
-      case "Submit Profile": return <SubmitTab onResults={handleResultsFromSubmit} />;
+      case "Home":           return <HomeTab setActiveTab={setActiveTab} backendInfo={backendInfo} />;
+      case "Submit Profile": return <SubmitTab onResults={handleResults} />;
       case "Results":        return <ResultsTab profile={profile} results={results} setActiveTab={setActiveTab} demoMode={demoMode} />;
       case "About":          return <AboutTab />;
       default:               return null;

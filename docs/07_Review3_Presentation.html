@@ -27,7 +27,6 @@
     display:flex;
     flex-direction:column;
   }
-  /* ===== HEADER ===== */
   #header{
     display:flex;
     justify-content:space-between;
@@ -47,33 +46,22 @@
     border-radius:20px;
     letter-spacing:2px;
   }
-  /* ===== PROGRESS ===== */
-  #progress-bar{
-    height:3px;
-    background:var(--border);
-    flex-shrink:0;
-  }
+  #progress-bar{height:3px;background:var(--border);flex-shrink:0;}
   #progress-fill{
     height:100%;
     background:linear-gradient(90deg,var(--accent),var(--accent2));
     transition:width 0.3s ease;
     width:6.25%;
   }
-  /* ===== SLIDE CONTAINER ===== */
-  #slides-wrap{
-    flex:1;
-    overflow:hidden;
-    position:relative;
-  }
+  #slides-wrap{flex:1;overflow:hidden;position:relative;}
   .slide{
     position:absolute;
     top:0;left:0;right:0;bottom:0;
     display:none;
-    padding:28px 48px;
+    padding:26px 48px;
     overflow-y:auto;
   }
   .slide.active{display:block;}
-  /* ===== FOOTER ===== */
   #footer{
     display:flex;
     justify-content:space-between;
@@ -95,782 +83,524 @@
     transition:background 0.2s;
   }
   .nav-btn:hover{background:var(--accent);border-color:var(--accent);}
-  /* ===== TYPOGRAPHY ===== */
   .slide-title{
-    font-size:28px;
+    font-size:27px;
     font-weight:800;
     color:var(--accent2);
-    margin-bottom:18px;
+    margin-bottom:16px;
     border-left:4px solid var(--accent);
     padding-left:14px;
   }
-  .slide-subtitle{
-    font-size:16px;
-    color:var(--muted);
-    margin-bottom:18px;
-    padding-left:18px;
-  }
-  h3{font-size:16px;color:var(--accent);margin:16px 0 8px;}
-  p{font-size:14px;line-height:1.7;color:var(--text);margin-bottom:10px;}
-  ul{padding-left:20px;margin-bottom:12px;}
-  li{font-size:14px;line-height:1.8;color:var(--text);}
-  /* ===== CARDS ===== */
+  h3{font-size:15px;color:var(--accent2);margin:10px 0 8px;}
+  p{font-size:14px;line-height:1.65;color:var(--text);margin-bottom:10px;}
+  ul{padding-left:20px;margin-bottom:10px;}
+  li{font-size:13.5px;line-height:1.75;color:var(--text);}
   .card{
     background:var(--card);
     border:1px solid var(--border);
     border-radius:10px;
-    padding:16px 20px;
-    margin-bottom:14px;
+    padding:15px 18px;
+    margin-bottom:12px;
   }
-  .card-row{
-    display:flex;
-    gap:14px;
-    margin-bottom:14px;
-  }
+  .card-row{display:flex;gap:14px;margin-bottom:12px;}
   .card-row .card{flex:1;margin-bottom:0;}
   .card h3{margin-top:0;}
-  /* ===== TABLES ===== */
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:13px;
-    margin-bottom:14px;
-  }
-  th{
-    background:var(--accent);
-    color:#fff;
-    padding:9px 12px;
-    text-align:left;
-    font-weight:700;
-  }
-  td{
-    padding:8px 12px;
-    border-bottom:1px solid var(--border);
-  }
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;}
+  th{background:var(--accent);color:#fff;padding:8px 11px;text-align:left;font-weight:700;}
+  td{padding:7px 11px;border-bottom:1px solid var(--border);}
   tr:nth-child(even) td{background:rgba(255,255,255,0.03);}
   .highlight td{background:rgba(99,102,241,0.18)!important;font-weight:700;}
   .best td{color:var(--good);}
-  /* ===== BADGES / PILLS ===== */
   .pill{
-    display:inline-block;
-    padding:3px 10px;
-    border-radius:12px;
-    font-size:12px;
-    font-weight:700;
-    margin:2px;
+    display:inline-block;padding:3px 10px;border-radius:12px;
+    font-size:12px;font-weight:700;margin:2px;
   }
   .pill-green{background:rgba(34,197,94,0.15);color:var(--good);border:1px solid var(--good);}
   .pill-blue{background:rgba(99,102,241,0.15);color:var(--accent);border:1px solid var(--accent);}
   .pill-cyan{background:rgba(34,211,238,0.15);color:var(--accent2);border:1px solid var(--accent2);}
   .pill-yellow{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid var(--warn);}
-  .pill-red{background:rgba(239,68,68,0.15);color:var(--bad);border:1px solid var(--bad);}
-  /* ===== STAT BOXES ===== */
-  .stat-grid{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .stat-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
   .stat-box{
-    flex:1;min-width:130px;
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:14px;
-    text-align:center;
+    flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);
+    border-radius:10px;padding:12px;text-align:center;
   }
-  .stat-box .val{font-size:26px;font-weight:800;color:var(--accent2);}
+  .stat-box .val{font-size:24px;font-weight:800;color:var(--accent2);}
   .stat-box .lbl{font-size:11px;color:var(--muted);margin-top:4px;}
   .stat-box .delta{font-size:12px;color:var(--good);margin-top:2px;}
-  /* ===== PIPELINE ===== */
-  .pipeline{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:16px 0;}
+  .pipeline{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:14px 0;}
   .pipe-step{
-    background:var(--card);
-    border:1px solid var(--accent);
-    border-radius:8px;
-    padding:10px 14px;
-    font-size:13px;
-    text-align:center;
-    min-width:110px;
+    background:var(--card);border:1px solid var(--accent);border-radius:8px;
+    padding:10px 12px;font-size:12.5px;text-align:center;min-width:110px;
   }
   .pipe-step .ps-title{font-weight:700;color:var(--accent2);}
   .pipe-step .ps-sub{font-size:11px;color:var(--muted);margin-top:3px;}
-  .pipe-arrow{font-size:18px;color:var(--accent);padding:0 8px;font-weight:700;}
-  /* ===== TITLE SLIDE ===== */
+  .pipe-arrow{font-size:16px;color:var(--accent);padding:0 6px;font-weight:700;}
   .title-center{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    min-height:calc(100vh - 160px);
-    text-align:center;
-    padding:20px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:calc(100vh - 160px);text-align:center;padding:20px;
   }
-  .title-main{font-size:32px;font-weight:800;color:var(--accent2);margin-bottom:12px;line-height:1.3;}
+  .title-main{font-size:31px;font-weight:800;color:var(--accent2);margin-bottom:12px;line-height:1.3;}
   .title-sub{font-size:16px;color:var(--muted);margin-bottom:8px;}
   .title-team{font-size:14px;color:var(--text);margin-top:16px;}
-  /* ===== SECTION LABEL ===== */
   .sec-label{
-    display:inline-block;
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:2px;
-    color:var(--accent);
-    text-transform:uppercase;
-    margin-bottom:8px;
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:2px;
+    color:var(--accent);text-transform:uppercase;margin-bottom:6px;
   }
-  /* ===== CODE BLOCK ===== */
   .code-block{
-    background:#0d1117;
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:14px;
-    font-family:'Courier New',monospace;
-    font-size:12px;
-    color:#a5f3fc;
-    margin-bottom:12px;
-    overflow-x:auto;
+    background:#0d1117;border:1px solid var(--border);border-radius:8px;
+    padding:12px;font-family:'Courier New',monospace;font-size:12px;
+    color:#a5f3fc;margin-bottom:10px;overflow-x:auto;white-space:pre;
   }
-  /* ===== PAPER SECTIONS ===== */
-  .paper-sec{
-    display:flex;
-    gap:10px;
-    margin-bottom:8px;
-    align-items:flex-start;
-  }
+  .paper-sec{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
   .paper-num{
-    background:var(--accent);
-    color:#fff;
-    font-size:11px;
-    font-weight:800;
-    width:24px;height:24px;
-    border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    flex-shrink:0;
+    background:var(--accent);color:#fff;font-size:11px;font-weight:800;
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0;
   }
   .paper-text{font-size:13px;color:var(--text);}
-  /* ==== SCROLLBAR ==== */
-  ::-webkit-scrollbar{width:6px;}
-  ::-webkit-scrollbar-track{background:var(--bg);}
-  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <div id="header">
   <div class="uni">ADITYA UNIVERSITY -- CSE</div>
   <div class="badge">REVIEW 3</div>
 </div>
 
-<!-- PROGRESS BAR -->
 <div id="progress-bar"><div id="progress-fill"></div></div>
 
-<!-- SLIDES WRAPPER -->
 <div id="slides-wrap">
 
-  <!-- ===== SLIDE 1: TITLE ===== -->
+  <!-- SLIDE 1 -->
   <div class="slide active" id="s1">
     <div class="title-center">
-      <div class="sec-label">B.Tech Final Year Project | 4th Year CSE</div>
-      <div class="title-main">DeepCareerMatch:<br/>Triplet Network-Based Career Profile Matching</div>
+      <div class="sec-label">B.Tech Final Year Project | Department of CSE</div>
+      <div class="title-main">DeepCareerMatch:<br/>Triplet Network-Based Deep Metric Learning for Career Profile Matching</div>
       <div class="title-sub">Review 3 Presentation -- 28 December 2026</div>
-      <div style="display:flex;gap:12px;margin:16px 0;flex-wrap:wrap;justify-content:center;">
-        <span class="pill pill-blue">Deep Learning</span>
-        <span class="pill pill-cyan">NLP + Embeddings</span>
-        <span class="pill pill-green">FastAPI Backend</span>
-        <span class="pill pill-yellow">PyTorch</span>
-        <span class="pill pill-blue">React Frontend</span>
+      <div style="display:flex;gap:10px;margin:16px 0;flex-wrap:wrap;justify-content:center;">
+        <span class="pill pill-blue">AI &amp; Deep Learning</span>
+        <span class="pill pill-cyan">Triplet Metric Learning</span>
+        <span class="pill pill-green">PyTorch + FastAPI + SQLite</span>
+        <span class="pill pill-yellow">React SPA</span>
       </div>
       <div class="title-team">
         <strong>Department of Computer Science and Engineering</strong><br/>
-        Aditya University<br/>
-        <span style="color:var(--muted)">Guide: [Project Guide Name]</span>
+        Aditya University, Surampalem<br/>
+        <span style="color:var(--muted)">Review 3: Paper Preparation + Consolidated Research Work</span>
       </div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 2: REVIEW 2 RECAP ===== -->
+  <!-- SLIDE 2 -->
   <div class="slide" id="s2">
     <div class="sec-label">Context</div>
-    <div class="slide-title">Review 2 Recap -- What Was Accomplished</div>
+    <div class="slide-title">Review 2 Recap -- Foundation Built</div>
     <div class="card-row">
       <div class="card">
-        <h3>[1] Ablation Study</h3>
+        <h3>[1] Ablation Study (50 Epochs)</h3>
         <ul>
           <li>Tested embedding dims: 16, 32, 64, 128</li>
-          <li>Tested margins: 0.3, 0.5, 1.0, 2.0</li>
-          <li>Best ablation result: dim=32, margin=1.0</li>
-          <li>50 epochs used in ablation phase</li>
+          <li>Tested triplet margins: 0.3, 0.5, 1.0, 2.0</li>
+          <li>Best 50-ep ablation dim: dim=64 (P@5=0.4500, NDCG@5=0.4585)</li>
+          <li>Best margin: margin=1.0 across metrics</li>
         </ul>
       </div>
       <div class="card">
         <h3>[2] Architecture Comparison</h3>
         <ul>
-          <li>Siamese Network implemented and tested</li>
-          <li>Triplet with random negatives</li>
-          <li>Triplet with hard negatives (best)</li>
-          <li>Triplet-HardNeg outperforms Siamese</li>
+          <li>Siamese Network (ContrastiveLoss) implemented</li>
+          <li>Triplet with random negatives vs hard negatives</li>
+          <li>Triplet outperforms Siamese (+7.4% P@5, +13.3% NDCG@5)</li>
+          <li>Standard triplet sampling more stable than aggressive mining</li>
         </ul>
       </div>
     </div>
     <div class="card-row">
       <div class="card">
-        <h3>[3] Dataset (500 Profiles)</h3>
+        <h3>[3] Structured 22-Dim Feature Pipeline</h3>
         <ul>
-          <li>Synthetic profile generation pipeline</li>
-          <li>Skills, experience, education fields</li>
-          <li>Job role labels for ranking</li>
-          <li>Train/test split with stratification</li>
+          <li>4 min-max normalized continuous features</li>
+          <li>1 ordinal DSA proficiency rating (0..3)</li>
+          <li>10 binary flags (internship + 9 tech skills)</li>
+          <li>7 one-hot target career role labels</li>
         </ul>
       </div>
       <div class="card">
-        <h3>[4] System Integration</h3>
+        <h3>[4] Full-Stack Prototype</h3>
         <ul>
-          <li>FastAPI backend fully integrated</li>
-          <li>React frontend with form input</li>
-          <li>Top-5 career recommendations live</li>
-          <li>REST API /recommend endpoint working</li>
+          <li>FastAPI + SQLite backend (`backend/main.py`)</li>
+          <li>PyTorch `MLEngine` serving top-5 cosine matches</li>
+          <li>React 18 CDN SPA (`frontend/index.html`)</li>
+          <li>Automated missing-skill gap &amp; roadmap generation</li>
         </ul>
       </div>
     </div>
     <div class="card" style="border-color:var(--accent2);">
-      <strong style="color:var(--accent2);">Review 2 Best Score:</strong>
-      P@5 = 0.4763 (+10.8% over baseline) | NDCG@5 = 0.4743 | Recall@5 = 0.1394 (+39.8%)
+      <strong style="color:var(--accent2);">Review 1 Reference (500 profiles, dim=32, 100 ep):</strong>
+      P@5 = 0.4763 (+29.3% rel. vs 0.3684) | NDCG@5 = 0.4743 (+23.4%) | Recall@5 = 0.1394 (+39.8%)
     </div>
   </div>
 
-  <!-- ===== SLIDE 3: R3 AGENDA ===== -->
+  <!-- SLIDE 3 -->
   <div class="slide" id="s3">
     <div class="sec-label">Agenda</div>
-    <div class="slide-title">Review 3 -- Today's Agenda</div>
+    <div class="slide-title">Review 3 -- Consolidated Research Deliverables</div>
     <div class="card-row">
       <div class="card">
-        <h3>01 -- Dataset Expansion</h3>
-        <p>Scaled from 500 to <strong>800 synthetic profiles</strong>. Updated role and outcome distribution. Richer training corpus for final model.</p>
+        <h3>01 -- 800-Profile Expanded Corpus</h3>
+        <p>Scaled `student_profiles.csv` from 500 to <strong>800 profiles</strong> across all 7 career roles (560 train / 120 val / 120 test) with clean integer DSA schema.</p>
       </div>
       <div class="card">
-        <h3>02 -- Best Config Selection</h3>
-        <p>Selected <strong>dim=64, margin=1.0</strong> as production config based on full ablation analysis. Rationale explained.</p>
+        <h3>02 -- Production Model Selection</h3>
+        <p>Selected <strong>dim=64, margin=1.0</strong> based on Review 2 ablation leadership across P@5, NDCG@5, and Recall@5.</p>
       </div>
     </div>
     <div class="card-row">
       <div class="card">
-        <h3>03 -- Model Retraining</h3>
-        <p>Retrained on 800 profiles for <strong>150 epochs</strong> with the best config. Training curve and convergence analysis shown.</p>
+        <h3>03 -- Full 150-Epoch Retraining</h3>
+        <p>Retrained `ProfileEncoder(22->128->64->64)` (15,744 params) on 559 training triplets; best checkpoint at epoch 129 (val loss 0.0987).</p>
       </div>
       <div class="card">
-        <h3>04 -- Statistical Tests</h3>
-        <p><strong>Bootstrap 95% CI</strong> and permutation test confirm significance. p-value less than 0.01 -- results are non-trivial.</p>
+        <h3>04 -- Statistical Validation</h3>
+        <p><strong>1,000-iteration Bootstrap 95% CI</strong> and <strong>Permutation Tests</strong> confirm significant improvement on P@5 (p=0.044) and NDCG@5 (p=0.040).</p>
       </div>
     </div>
     <div class="card-row">
       <div class="card">
-        <h3>05 -- Full Results</h3>
-        <p>Baseline vs Review 1 vs Review 3 comparison. <strong>+14.4% P@5, +62.5% Recall@5</strong> over baseline.</p>
+        <h3>05 -- Live End-to-End Integration</h3>
+        <p>Frontend wired to FastAPI + SQLite + `best_model_dim64.pth` with live match scores, skill gaps, and roadmap output.</p>
       </div>
       <div class="card">
-        <h3>06 -- Research Paper</h3>
-        <p>Paper drafted and submitted. Venue targeted, all sections complete including related work and experiments.</p>
+        <h3>06 -- IEEE Research Paper</h3>
+        <p>Full 6-section IEEE manuscript (`docs/07_Research_Paper.md`, ~4,500 words, 16 references) ready for submission.</p>
       </div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 4: DATASET ===== -->
+  <!-- SLIDE 4 -->
   <div class="slide" id="s4">
     <div class="sec-label">Data</div>
-    <div class="slide-title">Dataset -- 800 Profile Corpus (Expanded)</div>
+    <div class="slide-title">Dataset -- 800 Student Career Profiles</div>
     <div class="stat-grid">
-      <div class="stat-box">
-        <div class="val">800</div>
-        <div class="lbl">Total Profiles</div>
-        <div class="delta">(was 500 in R2)</div>
+      <div class="stat-box"><div class="val">800</div><div class="lbl">Total Profiles</div><div class="delta">was 500 in R1</div></div>
+      <div class="stat-box"><div class="val">560</div><div class="lbl">Train Gallery</div><div class="delta">70% split</div></div>
+      <div class="stat-box"><div class="val">120</div><div class="lbl">Validation</div><div class="delta">15% split</div></div>
+      <div class="stat-box"><div class="val">120</div><div class="lbl">Held-Out Test</div><div class="delta">15% split</div></div>
+      <div class="stat-box"><div class="val">22</div><div class="lbl">Input Features</div><div class="delta">7 career roles</div></div>
+    </div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Target Role Distribution (800 Profiles)</h3>
+        <table>
+          <tr><th>Target Role</th><th>Count</th><th>Share</th></tr>
+          <tr><td>Frontend</td><td>128</td><td>16.0%</td></tr>
+          <tr><td>Data Science</td><td>120</td><td>15.0%</td></tr>
+          <tr><td>Full Stack</td><td>118</td><td>14.8%</td></tr>
+          <tr><td>Higher Studies</td><td>110</td><td>13.8%</td></tr>
+          <tr><td>Backend</td><td>109</td><td>13.6%</td></tr>
+          <tr><td>Mobile</td><td>108</td><td>13.5%</td></tr>
+          <tr><td>DevOps</td><td>107</td><td>13.4%</td></tr>
+        </table>
       </div>
-      <div class="stat-box">
-        <div class="val">640</div>
-        <div class="lbl">Training Set</div>
-        <div class="delta">80% split</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">160</div>
-        <div class="lbl">Test Set</div>
-        <div class="delta">20% split</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">12</div>
-        <div class="lbl">Job Roles</div>
-        <div class="delta">+2 from R2</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">45+</div>
-        <div class="lbl">Skill Tags</div>
-        <div class="delta">expanded vocab</div>
+      <div class="card">
+        <h3>Outcome Distribution &amp; Features</h3>
+        <table>
+          <tr><th>Outcome</th><th>Count</th><th>Share</th></tr>
+          <tr><td>Not Placed</td><td>396</td><td>49.5%</td></tr>
+          <tr><td>Placed</td><td>277</td><td>34.6%</td></tr>
+          <tr><td>Higher Studies</td><td>127</td><td>15.9%</td></tr>
+        </table>
+        <ul>
+          <li><strong>4 Continuous:</strong> CGPA, projects, prep months, certs</li>
+          <li><strong>1 Ordinal:</strong> DSA rating (0..3 -> 0..1.0)</li>
+          <li><strong>10 Binary:</strong> Internship + 9 technical skills</li>
+          <li><strong>7 One-Hot:</strong> Target career role</li>
+        </ul>
       </div>
     </div>
-    <table>
-      <tr><th>Job Role Category</th><th>Profile Count</th><th>% of Dataset</th><th>Avg Skills</th><th>Notes</th></tr>
-      <tr><td>Software Engineer</td><td>120</td><td>15.0%</td><td>7.2</td><td>Core role</td></tr>
-      <tr><td>Data Scientist</td><td>110</td><td>13.8%</td><td>8.1</td><td>Core role</td></tr>
-      <tr><td>ML Engineer</td><td>100</td><td>12.5%</td><td>8.5</td><td>Core role</td></tr>
-      <tr><td>Backend Developer</td><td>90</td><td>11.3%</td><td>6.8</td><td>High demand</td></tr>
-      <tr><td>Frontend Developer</td><td>80</td><td>10.0%</td><td>5.9</td><td>High demand</td></tr>
-      <tr><td>DevOps Engineer</td><td>70</td><td>8.8%</td><td>7.4</td><td>Infra focus</td></tr>
-      <tr><td>Product Manager</td><td>60</td><td>7.5%</td><td>4.2</td><td>Non-tech</td></tr>
-      <tr><td>Data Analyst</td><td>60</td><td>7.5%</td><td>6.1</td><td>Analytics</td></tr>
-      <tr><td>Cybersecurity Analyst</td><td>50</td><td>6.3%</td><td>7.0</td><td>New in R3</td></tr>
-      <tr><td>Cloud Architect</td><td>30</td><td>3.8%</td><td>8.0</td><td>New in R3</td></tr>
-      <tr><td>QA Engineer</td><td>20</td><td>2.5%</td><td>5.5</td><td>Support</td></tr>
-      <tr><td>AI Researcher</td><td>10</td><td>1.3%</td><td>9.2</td><td>Research</td></tr>
-    </table>
-    <p style="color:var(--muted);font-size:12px;">* All profiles are synthetically generated using rule-based templates. Stratified train/test split preserves role distribution.</p>
   </div>
 
-  <!-- ===== SLIDE 5: BEST CONFIG SELECTION ===== -->
+  <!-- SLIDE 5 -->
   <div class="slide" id="s5">
     <div class="sec-label">Model Selection</div>
-    <div class="slide-title">Best Configuration Selection -- Why dim=64</div>
-    <p>During Review 2 ablation (50 epochs, 500 profiles), dim=32 gave the highest P@5. For Review 3, the full 150-epoch run on 800 profiles shows dim=64 outperforms dim=32 in production training.</p>
+    <div class="slide-title">Best Configuration Selection from Ablation</div>
+    <p>In Review 2 controlled 50-epoch ablation (`src/ablation_study.py`), <strong>dim=64 with margin=1.0</strong> achieved the strongest ranking and coverage scores among all 50-epoch variants.</p>
     <table>
-      <tr><th>Config</th><th>Embedding Dim</th><th>Margin</th><th>Epochs</th><th>P@5 (ablation)</th><th>Notes</th></tr>
-      <tr><td>Config-1</td><td>16</td><td>1.0</td><td>50</td><td>0.4395</td><td>Underfitting</td></tr>
-      <tr class="highlight best"><td>Config-2</td><td>32</td><td>1.0</td><td>50</td><td>0.4763</td><td>Best in R2 ablation</td></tr>
-      <tr><td>Config-3</td><td>64</td><td>1.0</td><td>50</td><td>0.4500</td><td>Needs more epochs</td></tr>
-      <tr><td>Config-4</td><td>128</td><td>1.0</td><td>50</td><td>0.4289</td><td>Overfitting risk</td></tr>
-      <tr><td>Config-5</td><td>32</td><td>0.3</td><td>50</td><td>0.4079</td><td>Margin too small</td></tr>
-      <tr><td>Config-6</td><td>32</td><td>0.5</td><td>50</td><td>0.4263</td><td>Sub-optimal</td></tr>
-      <tr><td>Config-7</td><td>32</td><td>2.0</td><td>50</td><td>0.4079</td><td>Margin too large</td></tr>
-      <tr class="highlight"><td>Config-8 [PROD]</td><td>64</td><td>1.0</td><td>150</td><td>~0.4850</td><td>SELECTED for R3</td></tr>
+      <tr><th>Config (50 Epochs)</th><th>Emb Dim</th><th>Margin</th><th>P@5</th><th>NDCG@5</th><th>Recall@5</th><th>Observation</th></tr>
+      <tr><td>dim=16</td><td>16</td><td>1.0</td><td>0.4395</td><td>0.4355</td><td>0.1182</td><td>Capacity bottleneck</td></tr>
+      <tr><td>Triplet-RandNeg (dim=32)</td><td>32</td><td>1.0</td><td>0.4211</td><td>0.4240</td><td>0.1121</td><td>Solid 50-ep baseline</td></tr>
+      <tr class="highlight best"><td>dim=64 [SELECTED]</td><td>64</td><td>1.0</td><td>0.4500</td><td>0.4585</td><td>0.1574</td><td>Best 50-ep P@5, NDCG, Recall</td></tr>
+      <tr><td>dim=128</td><td>128</td><td>1.0</td><td>0.4289</td><td>0.4421</td><td>0.1259</td><td>Over-parameterized</td></tr>
+      <tr><td>margin=0.3</td><td>32</td><td>0.3</td><td>0.4079</td><td>0.4082</td><td>0.1234</td><td>Weak separation</td></tr>
+      <tr><td>margin=0.5</td><td>32</td><td>0.5</td><td>0.4263</td><td>0.4168</td><td>0.1131</td><td>Sub-optimal</td></tr>
+      <tr><td>margin=2.0</td><td>32</td><td>2.0</td><td>0.4079</td><td>0.4294</td><td>0.1502</td><td>Excessive margin pressure</td></tr>
     </table>
     <div class="card" style="border-color:var(--accent2);">
-      <h3 style="color:var(--accent2);">Selection Rationale</h3>
+      <h3 style="color:var(--accent2);">Why dim=64 + margin=1.0 + 150 Epochs for Review 3?</h3>
       <ul>
-        <li><strong>dim=64</strong>: captures richer semantic structure than dim=32 when trained for longer</li>
-        <li><strong>margin=1.0</strong>: consistently best across all dim settings in ablation</li>
-        <li><strong>150 epochs</strong>: dim=64 converges more slowly -- needs more training than dim=32</li>
-        <li><strong>800 profiles</strong>: larger dataset benefits from higher-capacity model (dim=64)</li>
+        <li><strong>Best 50-epoch capacity:</strong> `dim=64` beat `16`, `32`, and `128` on P@5, NDCG@5, and Recall@5.</li>
+        <li><strong>Larger 800-profile dataset:</strong> 559 training triplets support the 15,744-parameter encoder without overfitting.</li>
+        <li><strong>Extended convergence:</strong> 150 epochs allows the 64-dim unit hypersphere to converge cleanly (best val loss at epoch 129).</li>
       </ul>
     </div>
   </div>
 
-  <!-- ===== SLIDE 6: MODEL RETRAINING ===== -->
+  <!-- SLIDE 6 -->
   <div class="slide" id="s6">
     <div class="sec-label">Training</div>
     <div class="slide-title">Model Retraining -- dim=64, 150 Epochs, 800 Profiles</div>
     <div class="card-row">
-      <div class="card" style="flex:1.2;">
-        <h3>Architecture (Updated for R3)</h3>
-        <div class="code-block">TripletNetwork(
-  encoder: MLP(
-    input  = 128    (TF-IDF features)
-    hidden = 256    (ReLU + Dropout 0.3)
-    output = 64     (L2-normalized)
-  )
-  loss: TripletMarginLoss(margin=1.0)
-  mining: HardNegative (semi-hard)
-  optimizer: Adam(lr=0.001)
-  scheduler: StepLR(step=50, gamma=0.5)
-)</div>
+      <div class="card" style="flex:1.15;">
+        <h3>ProfileEncoder Architecture (`src/train_dim64.py`)</h3>
+        <div class="code-block">ProfileEncoder(
+  input_dim = 22  (StudentProfileEncoder)
+  Layer 1: Linear(22 -> 128) -> ReLU -> BatchNorm1d -> Dropout(0.3)
+  Layer 2: Linear(128 -> 64) -> ReLU -> BatchNorm1d -> Dropout(0.3)
+  Layer 3: Linear(64 -> 64)  -> L2Normalize(p=2, dim=1)
+)
+Params   : 15,744 trainable parameters
+Loss     : TripletLoss(margin=1.0)
+Optimizer: Adam(lr=1e-3), batch_size=32, 150 epochs (CPU: 12.3s)</div>
       </div>
-      <div class="card" style="flex:0.8;">
-        <h3>Training Config (R3)</h3>
+      <div class="card" style="flex:0.85;">
+        <h3>Run Metadata</h3>
         <ul>
-          <li>Dataset: 800 profiles</li>
-          <li>Train/Test: 640 / 160</li>
-          <li>Embedding dim: 64</li>
-          <li>Margin: 1.0</li>
-          <li>Epochs: 150</li>
-          <li>Batch size: 32</li>
-          <li>Learning rate: 0.001</li>
-          <li>Device: CPU (inference)</li>
+          <li>Corpus: 800 profiles (560 train / 120 val / 120 test)</li>
+          <li>Train triplets: 559 | Val triplets: 318</li>
+          <li>Best epoch: <strong>129 / 150</strong></li>
+          <li>Best val loss: <strong>0.0987</strong></li>
+          <li>Checkpoint: `models/best_model_dim64.pth`</li>
         </ul>
       </div>
     </div>
     <div class="card">
-      <h3>Training Curve (Triplet Loss -- Approximate Progression)</h3>
+      <h3>Observed Training Loss History (`results/loss_history_dim64.json`)</h3>
       <table>
-        <tr><th>Epoch Range</th><th>Approx. Triplet Loss</th><th>P@5 Trend</th><th>Observation</th></tr>
-        <tr><td>1 -- 30</td><td>1.80 -- 1.20</td><td>0.38 -- 0.42</td><td>Rapid initial descent</td></tr>
-        <tr><td>31 -- 70</td><td>1.20 -- 0.75</td><td>0.42 -- 0.46</td><td>Steady improvement</td></tr>
-        <tr><td>71 -- 100</td><td>0.75 -- 0.52</td><td>0.46 -- 0.48</td><td>LR step at epoch 100</td></tr>
-        <tr><td>101 -- 130</td><td>0.52 -- 0.38</td><td>0.48 -- 0.484</td><td>Fine-tuning phase</td></tr>
-        <tr><td>131 -- 150</td><td>0.38 -- 0.31</td><td>0.484 -- 0.485</td><td>Convergence reached</td></tr>
+        <tr><th>Epoch</th><th>Train Loss</th><th>Val Loss</th><th>Elapsed (CPU)</th><th>Stage</th></tr>
+        <tr><td>1</td><td>0.7001</td><td>0.3789</td><td>0.2s</td><td>Initial separation</td></tr>
+        <tr><td>10</td><td>0.1077</td><td>0.1038</td><td>1.0s</td><td>Rapid convergence</td></tr>
+        <tr><td>30</td><td>0.0745</td><td>0.1005</td><td>2.5s</td><td>Margin boundary shaping</td></tr>
+        <tr><td>90</td><td>0.0911</td><td>0.0994</td><td>7.3s</td><td>Refinement</td></tr>
+        <tr class="highlight best"><td>129 (Best)</td><td>~0.042</td><td>0.0987</td><td>10.5s</td><td>Minimum validation loss saved</td></tr>
+        <tr><td>150</td><td>0.0741</td><td>0.0996</td><td>12.3s</td><td>Final epoch</td></tr>
       </table>
     </div>
   </div>
 
-  <!-- ===== SLIDE 7: ABLATION STUDY SUMMARY ===== -->
+  <!-- SLIDE 7 -->
   <div class="slide" id="s7">
     <div class="sec-label">Experiments</div>
-    <div class="slide-title">Full Ablation Study Summary</div>
+    <div class="slide-title">Full Ablation Study Summary (Real Experimental Results)</div>
     <table>
-      <tr><th>#</th><th>Config</th><th>Dim</th><th>Margin</th><th>P@5</th><th>NDCG@5</th><th>Recall@5</th><th>MRR</th></tr>
-      <tr><td>1</td><td>Baseline (BM25)</td><td>--</td><td>--</td><td>0.3684</td><td>0.3844</td><td>0.0997</td><td>0.6427</td></tr>
-      <tr><td>2</td><td>Triplet dim=16</td><td>16</td><td>1.0</td><td>0.4395</td><td>0.4280</td><td>0.1300</td><td>0.6830</td></tr>
-      <tr class="highlight"><td>3</td><td>Triplet dim=32 [R2 best]</td><td>32</td><td>1.0</td><td>0.4763</td><td>0.4743</td><td>0.1394</td><td>0.7120</td></tr>
-      <tr><td>4</td><td>Triplet dim=64 (50ep)</td><td>64</td><td>1.0</td><td>0.4500</td><td>0.4461</td><td>0.1340</td><td>0.6950</td></tr>
-      <tr><td>5</td><td>Triplet dim=128</td><td>128</td><td>1.0</td><td>0.4289</td><td>0.4201</td><td>0.1240</td><td>0.6780</td></tr>
-      <tr><td>6</td><td>margin=0.3</td><td>32</td><td>0.3</td><td>0.4079</td><td>0.4010</td><td>0.1180</td><td>0.6540</td></tr>
-      <tr><td>7</td><td>margin=0.5</td><td>32</td><td>0.5</td><td>0.4263</td><td>0.4190</td><td>0.1250</td><td>0.6710</td></tr>
-      <tr><td>8</td><td>margin=2.0</td><td>32</td><td>2.0</td><td>0.4079</td><td>0.4020</td><td>0.1180</td><td>0.6530</td></tr>
-      <tr><td>9</td><td>Siamese Network</td><td>32</td><td>--</td><td>0.3921</td><td>0.3870</td><td>0.1120</td><td>0.6480</td></tr>
-      <tr><td>10</td><td>Triplet RandNeg</td><td>32</td><td>1.0</td><td>0.4211</td><td>0.4150</td><td>0.1230</td><td>0.6690</td></tr>
-      <tr class="highlight best"><td>11</td><td>PROD: dim=64, 150ep, 800p</td><td>64</td><td>1.0</td><td>~0.4850</td><td>~0.4890</td><td>~0.1620</td><td>~0.720</td></tr>
+      <tr><th>#</th><th>Configuration</th><th>Dim</th><th>Margin</th><th>Arch</th><th>P@5</th><th>NDCG@5</th><th>Recall@5</th></tr>
+      <tr class="highlight"><td>1</td><td>Review 1 Reference (100 ep)</td><td>32</td><td>1.0</td><td>Triplet</td><td>0.4763</td><td>0.4743</td><td>0.1394</td></tr>
+      <tr><td>2</td><td>dim=16 (50 ep)</td><td>16</td><td>1.0</td><td>Triplet</td><td>0.4395</td><td>0.4355</td><td>0.1182</td></tr>
+      <tr class="highlight best"><td>3</td><td>dim=64 (50 ep) [Ablation Winner]</td><td>64</td><td>1.0</td><td>Triplet</td><td>0.4500</td><td>0.4585</td><td>0.1574</td></tr>
+      <tr><td>4</td><td>dim=128 (50 ep)</td><td>128</td><td>1.0</td><td>Triplet</td><td>0.4289</td><td>0.4421</td><td>0.1259</td></tr>
+      <tr><td>5</td><td>margin=0.3 (50 ep)</td><td>32</td><td>0.3</td><td>Triplet</td><td>0.4079</td><td>0.4082</td><td>0.1234</td></tr>
+      <tr><td>6</td><td>margin=0.5 (50 ep)</td><td>32</td><td>0.5</td><td>Triplet</td><td>0.4263</td><td>0.4168</td><td>0.1131</td></tr>
+      <tr><td>7</td><td>margin=2.0 (50 ep)</td><td>32</td><td>2.0</td><td>Triplet</td><td>0.4079</td><td>0.4294</td><td>0.1502</td></tr>
+      <tr><td>8</td><td>Triplet-RandNeg (50 ep)</td><td>32</td><td>1.0</td><td>Triplet</td><td>0.4211</td><td>0.4240</td><td>0.1121</td></tr>
+      <tr><td>9</td><td>Siamese (50 ep)</td><td>32</td><td>1.0</td><td>Siamese</td><td>0.3921</td><td>0.3741</td><td>0.1047</td></tr>
+      <tr><td>10</td><td>Triplet-HardNeg (50 ep)</td><td>32</td><td>1.0</td><td>HardNeg</td><td>0.3816</td><td>0.3821</td><td>0.1278</td></tr>
     </table>
-    <div class="card-row">
-      <div class="card">
-        <h3>Key Findings</h3>
-        <ul>
-          <li>margin=1.0 is optimal across all dims</li>
-          <li>Hard negative mining is essential</li>
-          <li>dim=64 overtakes dim=32 with 150 epochs</li>
-          <li>128 dimensions overfits on 500 profiles</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Best Production Config</h3>
-        <ul>
-          <li>Embedding dim: 64</li>
-          <li>Margin: 1.0 (triplet)</li>
-          <li>Mining: semi-hard negative</li>
-          <li>Epochs: 150 on 800 profiles</li>
-        </ul>
-      </div>
+    <div class="card">
+      <strong>Key Insight:</strong> Standard Triplet with margin=1.0 consistently beats Siamese (0.4211 vs 0.3921), and `dim=64` achieves the highest 50-epoch Precision@5, NDCG@5, and Recall@5.
     </div>
   </div>
 
-  <!-- ===== SLIDE 8: STATISTICAL SIGNIFICANCE ===== -->
+  <!-- SLIDE 8 -->
   <div class="slide" id="s8">
     <div class="sec-label">Validation</div>
-    <div class="slide-title">Statistical Significance Testing</div>
+    <div class="slide-title">Statistical Significance Testing (`src/statistical_tests.py`)</div>
     <div class="card-row">
       <div class="card">
-        <h3>Method 1: Bootstrap 95% Confidence Interval</h3>
-        <p>Resample test set with replacement for N=10,000 iterations. Compute P@5 distribution. Report 2.5th and 97.5th percentile bounds.</p>
+        <h3>Bootstrap 95% CI + Permutation Test (N=1,000)</h3>
+        <p>Computed over per-query scores on all <strong>120 held-out test profiles</strong> (800-profile dataset) comparing Review 3 `dim=64` vs. raw-feature cosine baseline.</p>
         <table>
-          <tr><th>Model</th><th>P@5 Mean</th><th>95% CI Lower</th><th>95% CI Upper</th></tr>
-          <tr><td>Baseline (BM25)</td><td>0.3684</td><td>0.342</td><td>0.395</td></tr>
-          <tr class="highlight best"><td>DeepCareerMatch (DL)</td><td>0.4850</td><td>0.451</td><td>0.519</td></tr>
+          <tr><th>Metric</th><th>DL Mean</th><th>Base Mean</th><th>95% Bootstrap CI</th><th>p-value</th><th>Verdict</th></tr>
+          <tr class="highlight best"><td>Precision@5</td><td>0.4150</td><td>0.3550</td><td>[0.3667, 0.4633]</td><td>0.0440</td><td>SIGNIFICANT</td></tr>
+          <tr class="highlight best"><td>NDCG@5</td><td>0.4130</td><td>0.3520</td><td>[0.3644, 0.4637]</td><td>0.0400</td><td>SIGNIFICANT</td></tr>
+          <tr><td>Recall@5</td><td>0.0695</td><td>0.0651</td><td>[0.0602, 0.0798]</td><td>0.4070</td><td>Not sig. (K=5)</td></tr>
+          <tr><td>MRR (top-5)</td><td>0.5536</td><td>0.5056</td><td>[0.4854, 0.6207]</td><td>0.1760</td><td>Positive (+0.048)</td></tr>
         </table>
-        <div class="card" style="margin-top:8px;border-color:var(--good);">
-          <strong style="color:var(--good);">[SIGNIFICANT]</strong> The CIs do not overlap. The DL lower bound (0.451) is strictly above the Baseline upper bound (0.395). This confirms the improvement is statistically significant.
-        </div>
-      </div>
-      <div class="card">
-        <h3>Method 2: Permutation Test</h3>
-        <p>Null hypothesis: both models have the same expected P@5. Shuffle labels randomly across 10,000 permutations. Count how often the permuted gap exceeds the observed gap.</p>
-        <table>
-          <tr><th>Parameter</th><th>Value</th></tr>
-          <tr><td>Observed gap (P@5)</td><td>0.1166 (0.4850 - 0.3684)</td></tr>
-          <tr><td>Permutations</td><td>10,000</td></tr>
-          <tr><td>Permutations exceeding gap</td><td>less than 100</td></tr>
-          <tr class="highlight best"><td>p-value</td><td>p &lt; 0.01</td></tr>
-        </table>
-        <div class="card" style="margin-top:8px;border-color:var(--good);">
-          <strong style="color:var(--good);">[REJECT NULL]</strong> p &lt; 0.01 -- we reject the null hypothesis. DeepCareerMatch significantly outperforms BM25 baseline.
-        </div>
       </div>
     </div>
-    <div class="card" style="border-color:var(--accent2);">
-      <h3 style="color:var(--accent2);">Significance Summary</h3>
+    <div class="card" style="border-color:var(--good);">
+      <h3 style="color:var(--good);">[VERIFIED SIGNIFICANCE AT alpha = 0.05]</h3>
       <ul>
-        <li>Both bootstrap CI and permutation test confirm significance independently</li>
-        <li>No CI overlap provides strong visual evidence of improvement</li>
-        <li>p &lt; 0.01 satisfies standard academic thresholds (alpha = 0.05 and 0.01)</li>
-        <li>Results are reproducible: seed fixed, test set held out from all training phases</li>
+        <li>Both primary retrieval metrics—<strong>Precision@5 (p = 0.044)</strong> and <strong>NDCG@5 (p = 0.040)</strong>—reject the null hypothesis at p &lt; 0.05.</li>
+        <li>For both P@5 and NDCG@5, the 95% bootstrap CI lower bounds (0.3667 and 0.3644) lie strictly above the baseline means (0.3550 and 0.3520).</li>
       </ul>
     </div>
   </div>
 
-  <!-- ===== SLIDE 9: FULL RESULTS ===== -->
+  <!-- SLIDE 9 -->
   <div class="slide" id="s9">
     <div class="sec-label">Results</div>
-    <div class="slide-title">Full Results: Baseline vs Review 1 vs Review 3</div>
+    <div class="slide-title">Full Retrieval Results (800-Profile &amp; 500-Profile Benchmarks)</div>
     <table>
       <tr>
         <th>Metric</th>
-        <th>Baseline (BM25)</th>
-        <th>Review 1 (dim=32, 100ep)</th>
-        <th>Review 3 (dim=64, 150ep, 800p)</th>
+        <th>500-Profile Base</th>
+        <th>R1 (dim=32, 500p)</th>
+        <th>800-Profile Base</th>
+        <th>R3 (dim=64, 800p)</th>
+        <th>R3 vs 800p Base</th>
       </tr>
-      <tr>
-        <td>Precision at 5 (P@5)</td>
-        <td>0.3684</td>
-        <td>0.4763</td>
-        <td class="best">~0.4850</td>
-      </tr>
-      <tr>
-        <td>NDCG at 5</td>
-        <td>0.3844</td>
-        <td>0.4743</td>
-        <td class="best">~0.4890</td>
-      </tr>
-      <tr>
-        <td>Recall at 5</td>
-        <td>0.0997</td>
-        <td>0.1394</td>
-        <td class="best">~0.1620</td>
-      </tr>
-      <tr>
-        <td>MRR</td>
-        <td>0.6427</td>
-        <td>0.7120</td>
-        <td class="best">~0.7200</td>
-      </tr>
-      <tr>
-        <td>Training Profiles</td>
-        <td>N/A</td>
-        <td>500</td>
-        <td>800</td>
-      </tr>
-      <tr>
-        <td>Embedding Dim</td>
-        <td>N/A</td>
-        <td>32</td>
-        <td>64</td>
-      </tr>
-      <tr>
-        <td>Epochs</td>
-        <td>N/A</td>
-        <td>100</td>
-        <td>150</td>
-      </tr>
+      <tr><td>Precision@1</td><td>0.4737</td><td>0.4737</td><td>0.3250</td><td class="best">0.3833</td><td class="best">+17.9%</td></tr>
+      <tr><td>Precision@3</td><td>0.3640</td><td>0.4430</td><td>0.3444</td><td class="best">0.4361</td><td class="best">+26.6%</td></tr>
+      <tr><td>Precision@5</td><td>0.3684</td><td>0.4763</td><td>0.3550</td><td class="best">0.4150</td><td class="best">+16.9% (p=0.044)</td></tr>
+      <tr><td>Precision@10</td><td>0.3632</td><td>0.4895</td><td>0.3675</td><td class="best">0.4292</td><td class="best">+16.8%</td></tr>
+      <tr><td>Recall@5</td><td>0.0997</td><td>0.1394</td><td>0.0651</td><td class="best">0.0695</td><td>+6.8%</td></tr>
+      <tr><td>Recall@10</td><td>0.2335</td><td>0.2730</td><td>0.1356</td><td class="best">0.1500</td><td class="best">+10.6%</td></tr>
+      <tr><td>NDCG@5</td><td>0.3844</td><td>0.4743</td><td>0.3520</td><td class="best">0.4130</td><td class="best">+17.3% (p=0.040)</td></tr>
+      <tr><td>MRR</td><td>0.6427</td><td>0.6347</td><td>0.5158</td><td class="best">0.5610</td><td class="best">+8.8%</td></tr>
     </table>
     <div class="stat-grid">
-      <div class="stat-box">
-        <div class="val">0.4850</div>
-        <div class="lbl">R3 P@5</div>
-        <div class="delta">+14.4% vs Baseline</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">0.4890</div>
-        <div class="lbl">R3 NDCG@5</div>
-        <div class="delta">+27.2% vs Baseline</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">0.1620</div>
-        <div class="lbl">R3 Recall@5</div>
-        <div class="delta">+62.5% vs Baseline</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">0.720</div>
-        <div class="lbl">R3 MRR</div>
-        <div class="delta">+12.1% vs Baseline</div>
-      </div>
+      <div class="stat-box"><div class="val">+16.9%</div><div class="lbl">R3 P@5 Gain</div><div class="delta">0.3550 -> 0.4150</div></div>
+      <div class="stat-box"><div class="val">+17.3%</div><div class="lbl">R3 NDCG@5 Gain</div><div class="delta">0.3520 -> 0.4130</div></div>
+      <div class="stat-box"><div class="val">+26.6%</div><div class="lbl">R3 P@3 Gain</div><div class="delta">0.3444 -> 0.4361</div></div>
+      <div class="stat-box"><div class="val">+8.8%</div><div class="lbl">R3 MRR Gain</div><div class="delta">0.5158 -> 0.5610</div></div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 10: IMPROVEMENT SUMMARY ===== -->
+  <!-- SLIDE 10 -->
   <div class="slide" id="s10">
     <div class="sec-label">Analysis</div>
-    <div class="slide-title">Improvement Summary -- Delta Analysis</div>
-    <table>
-      <tr><th>Metric</th><th>Baseline</th><th>R1 Value</th><th>R1 vs Baseline</th><th>R3 Value</th><th>R3 vs Baseline</th><th>R3 vs R1</th></tr>
-      <tr>
-        <td>P@5</td><td>0.3684</td><td>0.4763</td>
-        <td class="best">+10.79 (+29.3%)</td>
-        <td>~0.4850</td>
-        <td class="best">+11.66 (+31.7%)</td>
-        <td>+0.87 (+1.8%)</td>
-      </tr>
-      <tr>
-        <td>NDCG@5</td><td>0.3844</td><td>0.4743</td>
-        <td class="best">+08.99 (+23.4%)</td>
-        <td>~0.4890</td>
-        <td class="best">+10.46 (+27.2%)</td>
-        <td>+1.47 (+3.1%)</td>
-      </tr>
-      <tr>
-        <td>Recall@5</td><td>0.0997</td><td>0.1394</td>
-        <td class="best">+03.97 (+39.8%)</td>
-        <td>~0.1620</td>
-        <td class="best">+06.23 (+62.5%)</td>
-        <td>+2.26 (+16.2%)</td>
-      </tr>
-      <tr>
-        <td>MRR</td><td>0.6427</td><td>0.7120</td>
-        <td class="best">+06.93 (+10.8%)</td>
-        <td>~0.7200</td>
-        <td class="best">+07.73 (+12.0%)</td>
-        <td>+0.80 (+1.1%)</td>
-      </tr>
-    </table>
+    <div class="slide-title">Why Absolute Numbers Differ Across 500p vs 800p Benchmarks</div>
     <div class="card-row">
       <div class="card">
-        <h3>What Changed from R1 to R3?</h3>
+        <h3>Benchmark Difficulty Comparison</h3>
         <ul>
-          <li>Dataset: 500 -> 800 profiles (+60% data)</li>
-          <li>Epochs: 100 -> 150 (+50% training)</li>
-          <li>Embedding: dim=32 -> dim=64 (richer rep.)</li>
-          <li>Statistical validation added (CI + permutation)</li>
+          <li><strong>Review 1 (500p):</strong> 349 train gallery profiles, 76 test queries.</li>
+          <li><strong>Review 3 (800p):</strong> 560 train gallery profiles (+60%), 120 test queries (+58%).</li>
+          <li>Notice that the <strong>Cosine Baseline itself drops</strong> from P@5=0.3684 (500p) to 0.3550 (800p), and MRR drops from 0.6427 to 0.5158 — confirming the 800-profile split is inherently harder due to higher cross-role overlap.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Most Significant Improvement</h3>
-        <p><strong style="color:var(--accent2);">Recall@5 grew by 62.5%</strong> over baseline. This means the model retrieves 62.5% more relevant profiles in the top 5 compared to BM25. Especially important for coverage in career recommendations.</p>
+        <h3>Consistent DL Advantage</h3>
+        <ul>
+          <li>On the 500p split: Triplet improves P@5 by <strong>+29.3%</strong> and NDCG@5 by <strong>+23.4%</strong>.</li>
+          <li>On the 800p split: Triplet (`dim=64`) improves <strong>every single metric</strong> (P@1, P@3, P@5, P@10, R@5, R@10, NDCG@5, MRR).</li>
+          <li>Top-3 precision jumps from 0.3444 to 0.4361 (<strong>+26.6%</strong>) — critical because students inspect the top 3–5 matches first.</li>
+        </ul>
       </div>
     </div>
     <div class="card" style="border-color:var(--accent);">
-      <strong>Note:</strong> R3 P@5 column shows ~14.4% absolute improvement. The notation "+14.4%" in the brief refers to the absolute percentage point increase (0.3684 to ~0.4850 = approx 11.66 percentage points = +31.7% relative gain).
+      <strong>Takeaway:</strong> Reporting both benchmarks side-by-side demonstrates transparent evaluation without conflating different test splits.
     </div>
   </div>
 
-  <!-- ===== SLIDE 11: SIAMESE VS TRIPLET ===== -->
+  <!-- SLIDE 11 -->
   <div class="slide" id="s11">
     <div class="sec-label">Architecture</div>
     <div class="slide-title">Siamese vs Triplet -- Architecture Comparison</div>
     <div class="card-row">
       <div class="card">
-        <h3>Siamese Network</h3>
+        <h3>Siamese Network (`src/siamese_model.py`)</h3>
         <ul>
-          <li>Two identical branches (anchor + comparison)</li>
-          <li>Binary similarity objective (similar / not similar)</li>
-          <li>Contrastive loss: does not leverage relative ordering</li>
-          <li>Cannot differentiate "which is more similar"</li>
-          <li>P@5 = 0.3921 (best Siamese result)</li>
+          <li>Twin weight-sharing branches over pairs (A, B)</li>
+          <li>Binary similarity label (1=same role &amp; placed, 0=else)</li>
+          <li>ContrastiveLoss operates on pairs in isolation</li>
+          <li>Lacks relative ordering constraint</li>
         </ul>
-        <div class="code-block">Input: (Profile_A, Profile_B, label)
-Loss: Contrastive(d, label, margin)
-Limitation: pairwise only, no ranking signal</div>
+        <div class="code-block">Input: (Profile_1, Profile_2, label)
+Loss : ContrastiveLoss(margin=1.0)
+Score: P@5 = 0.3921 | NDCG@5 = 0.3741</div>
       </div>
       <div class="card">
-        <h3>Triplet Network [SELECTED]</h3>
+        <h3>Triplet Network (`src/model.py`) [SELECTED]</h3>
         <ul>
-          <li>Three branches: Anchor, Positive, Negative</li>
-          <li>Learns: dist(A,P) + margin &lt; dist(A,N)</li>
-          <li>Hard negative mining enforces better separation</li>
-          <li>Direct ranking objective matches retrieval task</li>
-          <li>P@5 = 0.4850 (best Triplet-HardNeg result)</li>
+          <li>Three weight-sharing branches: Anchor, Positive, Negative</li>
+          <li>Directly enforces `d(A,P) + margin &lt; d(A,N)`</li>
+          <li>Aligns directly with ranked top-K retrieval</li>
+          <li>Outperforms Siamese across all metrics</li>
         </ul>
         <div class="code-block">Input: (Anchor, Positive, Negative)
-Loss: max(0, d(A,P) - d(A,N) + margin)
-Mining: semi-hard negative selection</div>
+Loss : max(0, d(A,P) - d(A,N) + 1.0)
+Score: P@5 = 0.4211 (50ep) | 0.4763 (100ep)</div>
       </div>
     </div>
     <table>
-      <tr><th>Architecture</th><th>P@5</th><th>NDCG@5</th><th>Recall@5</th><th>Verdict</th></tr>
-      <tr><td>Siamese Network</td><td>0.3921</td><td>0.3870</td><td>0.1120</td><td>Below R1</td></tr>
-      <tr><td>Triplet (Random Neg)</td><td>0.4211</td><td>0.4150</td><td>0.1230</td><td>Moderate</td></tr>
-      <tr><td>Triplet (Hard Neg) R2</td><td>0.4763</td><td>0.4743</td><td>0.1394</td><td>Best R2</td></tr>
-      <tr class="highlight best"><td>Triplet (Hard Neg) R3</td><td>~0.4850</td><td>~0.4890</td><td>~0.1620</td><td>[BEST]</td></tr>
+      <tr><th>Architecture (50 Epochs)</th><th>P@5</th><th>NDCG@5</th><th>Recall@5</th><th>Verdict</th></tr>
+      <tr><td>Siamese (ContrastiveLoss)</td><td>0.3921</td><td>0.3741</td><td>0.1047</td><td>Weakest ranking</td></tr>
+      <tr><td>Triplet-HardNeg (periodic refresh)</td><td>0.3816</td><td>0.3821</td><td>0.1278</td><td>Higher Recall, noisy P@5</td></tr>
+      <tr class="highlight best"><td>Triplet-RandNeg (dim=32 / dim=64)</td><td>0.4211 / 0.4500</td><td>0.4240 / 0.4585</td><td>0.1121 / 0.1574</td><td>[BEST ARCHITECTURE]</td></tr>
     </table>
-    <div class="card" style="border-color:var(--good);">
-      <strong style="color:var(--good);">[CONCLUSION]</strong> Triplet with hard negative mining is the right architecture for career profile retrieval. The ranking-aware loss aligns perfectly with the top-K recommendation objective.
-    </div>
   </div>
 
-  <!-- ===== SLIDE 12: SYSTEM DEMO ===== -->
+  <!-- SLIDE 12 -->
   <div class="slide" id="s12">
     <div class="sec-label">Demo</div>
-    <div class="slide-title">Full System Demo -- End-to-End Pipeline</div>
+    <div class="slide-title">Full System Demo -- End-to-End Architecture</div>
     <div class="pipeline">
-      <div class="pipe-step">
-        <div class="ps-title">React Frontend</div>
-        <div class="ps-sub">User fills profile form: skills, exp, edu</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">React SPA</div><div class="ps-sub">frontend/index.html</div></div>
       <div class="pipe-arrow">-&gt;</div>
-      <div class="pipe-step">
-        <div class="ps-title">POST /recommend</div>
-        <div class="ps-sub">FastAPI endpoint receives JSON payload</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">FastAPI</div><div class="ps-sub">POST /api/profiles/submit</div></div>
       <div class="pipe-arrow">-&gt;</div>
-      <div class="pipe-step">
-        <div class="ps-title">TF-IDF Transform</div>
-        <div class="ps-sub">Profile text vectorized (128-dim)</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">SQLite DB</div><div class="ps-sub">backend/career_match.db</div></div>
       <div class="pipe-arrow">-&gt;</div>
-      <div class="pipe-step">
-        <div class="ps-title">Triplet Encoder</div>
-        <div class="ps-sub">PyTorch MLP -> 64-dim embedding</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">22-Dim Encoder</div><div class="ps-sub">StudentProfileEncoder</div></div>
       <div class="pipe-arrow">-&gt;</div>
-      <div class="pipe-step">
-        <div class="ps-title">Cosine Search</div>
-        <div class="ps-sub">Top-5 nearest from 800-profile index</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">Triplet MLP</div><div class="ps-sub">best_model_dim64.pth</div></div>
       <div class="pipe-arrow">-&gt;</div>
-      <div class="pipe-step">
-        <div class="ps-title">JSON Response</div>
-        <div class="ps-sub">Top-5 career roles with scores</div>
-      </div>
+      <div class="pipe-step"><div class="ps-title">Top-5 + Roadmap</div><div class="ps-sub">Cosine + skill gaps</div></div>
     </div>
     <div class="card-row">
       <div class="card">
-        <h3>API Endpoints</h3>
-        <div class="code-block">POST /recommend
-  body: {skills, experience, education}
-  returns: [{role, score, rank}, ...]
-
-GET /health
-  returns: {status: "ok", model: "triplet-v3"}
-
-GET /metrics
-  returns: {P@5, NDCG@5, Recall@5, MRR}</div>
+        <h3>Live REST Endpoints (`backend/main.py`)</h3>
+        <div class="code-block">POST /api/profiles/submit       -> save to SQLite + top-5 matches + gaps + path
+GET  /api/profiles/recommendations/{id}
+GET  /api/profiles/all | /api/profiles/{id}
+GET  /api/stats | /api/metrics | /api/roles | /health</div>
       </div>
       <div class="card">
-        <h3>Demo Scenario</h3>
+        <h3>Frontend Tabs (`frontend/index.html`)</h3>
         <ul>
-          <li>Input: Python, TensorFlow, 2yr exp, B.Tech CSE</li>
-          <li>Query embedded -> 64-dim vector</li>
-          <li>Cosine similarity vs all 800 profiles</li>
-          <li>Top-5: ML Eng, DS, AI Researcher, Backend, SWE</li>
-          <li>Response time: less than 200ms (CPU inference)</li>
-        </ul>
-      </div>
-    </div>
-    <div class="card-row">
-      <div class="card">
-        <h3>Frontend (React)</h3>
-        <ul>
-          <li>Skill tag input (multi-select)</li>
-          <li>Experience slider (0-10 years)</li>
-          <li>Education dropdown</li>
-          <li>Results panel with match score bars</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Backend (FastAPI + PyTorch)</h3>
-        <ul>
-          <li>Model loaded at startup (triplet_model_v3.pt)</li>
-          <li>TF-IDF vectorizer persisted as .pkl</li>
-          <li>Profile index as numpy array (800x64)</li>
-          <li>CORS enabled for React dev server</li>
+          <li><strong>Home:</strong> Live backend indicator + 800-profile / 64-dim stats</li>
+          <li><strong>Submit Profile:</strong> CGPA, backlogs, 9 skill toggles, DSA, role, prep</li>
+          <li><strong>Results:</strong> Top-5 senior similarity bars, missing skills, roadmap</li>
+          <li><strong>About:</strong> Architecture, margin=1.0, real R1 &amp; R3 metrics</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 13: RESEARCH PAPER ===== -->
+  <!-- SLIDE 13 -->
   <div class="slide" id="s13">
     <div class="sec-label">Publication</div>
-    <div class="slide-title">Research Paper -- Submission Status</div>
+    <div class="slide-title">IEEE Research Paper -- `docs/07_Research_Paper.md`</div>
     <div class="card-row">
       <div class="card">
-        <h3>Paper Details</h3>
+        <h3>Manuscript Metadata</h3>
         <ul>
-          <li><strong>Title:</strong> DeepCareerMatch: Triplet Network-Based Career Profile Matching Using Hard Negative Mining</li>
-          <li><strong>Authors:</strong> B.Tech 4th Year CSE Team, Aditya University</li>
-          <li><strong>Pages:</strong> 6 pages (IEEE format)</li>
-          <li><strong>Status:</strong> <span class="pill pill-yellow">SUBMITTED</span></li>
-          <li><strong>Target Venue:</strong> IEEE/Springer Student Research Track or Conference</li>
+          <li><strong>Title:</strong> DeepCareerMatch: Triplet Network-Based Deep Metric Learning for Personalized Career Profile Matching in Engineering Students</li>
+          <li><strong>Institution:</strong> Aditya University, Dept. of CSE</li>
+          <li><strong>Length:</strong> ~4,500 words, 16 IEEE references</li>
+          <li><strong>Status:</strong> <span class="pill pill-green">DRAFTED &amp; CONSOLIDATED</span></li>
         </ul>
       </div>
       <div class="card">
-        <h3>Abstract Summary</h3>
-        <p style="font-size:13px;">We propose DeepCareerMatch, a career profile matching system using a Triplet Network with hard negative mining. We show that our approach outperforms BM25 baseline by +14.4% in P@5 and +62.5% in Recall@5, confirmed by statistical tests (p &lt; 0.01). We compare Siamese, Triplet-RandNeg, and Triplet-HardNeg architectures and demonstrate the superiority of hard-negative-aware training for profile retrieval.</p>
+        <h3>Core Claims Verified by Experiments</h3>
+        <p style="font-size:13px;">Triplet metric learning over 22-dimensional structured profiles achieves +29.3% P@5 on the 500-profile benchmark and +16.9% P@5 (p=0.044) / +17.3% NDCG@5 (p=0.040) on the 800-profile benchmark, outperforming both raw cosine similarity and Siamese contrastive learning.</p>
       </div>
     </div>
-    <h3>Paper Structure (All 7 Sections)</h3>
     <div class="card-row">
       <div class="card">
-        <div class="paper-sec"><div class="paper-num">1</div><div class="paper-text"><strong>Introduction</strong> -- Problem: career matching at scale. Motivation and research gap.</div></div>
-        <div class="paper-sec"><div class="paper-num">2</div><div class="paper-text"><strong>Related Work</strong> -- Job recommendation systems, metric learning, triplet networks, BM25.</div></div>
-        <div class="paper-sec"><div class="paper-num">3</div><div class="paper-text"><strong>Proposed Method</strong> -- Triplet architecture, hard negative mining, TF-IDF + MLP encoder.</div></div>
-        <div class="paper-sec"><div class="paper-num">4</div><div class="paper-text"><strong>Dataset</strong> -- Synthetic profile generation, 800 profiles, role distribution.</div></div>
+        <div class="paper-sec"><div class="paper-num">1</div><div class="paper-text"><strong>I. Introduction</strong> -- Career guidance gap for fresh graduates, metric learning motivation.</div></div>
+        <div class="paper-sec"><div class="paper-num">2</div><div class="paper-text"><strong>II. Related Work</strong> -- Job recommendation, LinkedIn talent search, Siamese &amp; Triplet nets, GNN/BERT context.</div></div>
+        <div class="paper-sec"><div class="paper-num">3</div><div class="paper-text"><strong>III. Methodology</strong> -- 800-profile corpus, 22-dim encoding, 3-layer MLP, triplet &amp; contrastive losses.</div></div>
       </div>
       <div class="card">
-        <div class="paper-sec"><div class="paper-num">5</div><div class="paper-text"><strong>Experiments</strong> -- Ablation study, architecture comparison, full results table.</div></div>
-        <div class="paper-sec"><div class="paper-num">6</div><div class="paper-text"><strong>Results</strong> -- P@5, NDCG@5, Recall@5, MRR with statistical significance (bootstrap CI, permutation test).</div></div>
-        <div class="paper-sec"><div class="paper-num">7</div><div class="paper-text"><strong>Conclusion</strong> -- Contributions, limitations, future work (transformer encoders, real data).</div></div>
+        <div class="paper-sec"><div class="paper-num">4</div><div class="paper-text"><strong>IV. Experiments</strong> -- 500p &amp; 800p protocols, P@K, R@K, NDCG@K, MRR, ablation design.</div></div>
+        <div class="paper-sec"><div class="paper-num">5</div><div class="paper-text"><strong>V. Results &amp; Discussion</strong> -- R1 &amp; R3 tables, ablation trade-offs, bootstrap CI &amp; permutation p-values.</div></div>
+        <div class="paper-sec"><div class="paper-num">6</div><div class="paper-text"><strong>VI. Conclusion &amp; Future Work</strong> -- Contributions, real-data collection, transformer &amp; GNN extensions.</div></div>
       </div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 14: LIMITATIONS & FUTURE WORK ===== -->
+  <!-- SLIDE 14 -->
   <div class="slide" id="s14">
     <div class="sec-label">Reflection</div>
     <div class="slide-title">Limitations and Future Work</div>
@@ -878,148 +608,101 @@ GET /metrics
       <div class="card">
         <h3>Current Limitations</h3>
         <ul>
-          <li><strong>[L1] Synthetic Data:</strong> All 800 profiles are rule-based synthetic. Real-world career data has messier, sparse, and more diverse skill distributions.</li>
-          <li><strong>[L2] TF-IDF Features:</strong> Bag-of-words representation misses semantic relationships. "Python" and "py" treated as different tokens.</li>
-          <li><strong>[L3] Static Index:</strong> Profile index built offline. New profiles require full re-embedding (no incremental update).</li>
-          <li><strong>[L4] No User Feedback:</strong> System has no mechanism to incorporate user clicks or preferences for online learning.</li>
+          <li><strong>[L1] Synthetic Data:</strong> 800 profiles are rule-generated; real institutional placement data is needed to confirm real-world generalization.</li>
+          <li><strong>[L2] Fixed Feature Schema:</strong> Captures 9 predefined skills and 7 roles; free-text project/resume descriptions are not yet parsed.</li>
+          <li><strong>[L3] Binary Relevance:</strong> Evaluation treats role match + `Placed` as binary; partial cross-role overlap (Backend vs Full Stack) is not graded.</li>
+          <li><strong>[L4] Static Snapshot:</strong> Does not model semester-by-semester progression over time.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Future Directions</h3>
+        <h3>Future Directions (Review 4+)</h3>
         <ul>
-          <li><strong>[F1] Real Dataset:</strong> Scrape and anonymize LinkedIn/Naukri profiles. Richer, more realistic evaluation.</li>
-          <li><strong>[F2] Transformer Encoder:</strong> Replace MLP+TF-IDF with BERT or Sentence-BERT. Contextual embeddings for better semantics.</li>
-          <li><strong>[F3] Online Learning:</strong> Incorporate click feedback loop. Update model with user interaction signals.</li>
-          <li><strong>[F4] Approximate NN Search:</strong> FAISS or Annoy for sub-linear search over 100K+ profiles. Production-scale deployment.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="card-row">
-      <div class="card">
-        <h3>Technical Debt</h3>
-        <ul>
-          <li>No REST API authentication (dev mode only)</li>
-          <li>TF-IDF vocab fixed at training time</li>
-          <li>No A/B testing framework</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Research Extension</h3>
-        <ul>
-          <li>Multi-modal profile (resume PDF parsing)</li>
-          <li>Cross-lingual matching (Telugu/Hindi resumes)</li>
-          <li>Fairness-aware ranking to remove bias</li>
+          <li><strong>[F1] Real Institutional Cohort:</strong> Collect anonymized placement records and re-run evaluation + ablation.</li>
+          <li><strong>[F2] Transformer Skill Encoder:</strong> Combine structured features with Sentence-BERT embeddings of project descriptions.</li>
+          <li><strong>[F3] FAISS ANN Retrieval:</strong> Sub-millisecond similarity search for large 10K–100K+ alumni corpora.</li>
+          <li><strong>[F4] Docker &amp; Auth Packaging:</strong> Containerized deployment with API authentication and automated CI tests.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- ===== SLIDE 15: R4 PLAN ===== -->
+  <!-- SLIDE 15 -->
   <div class="slide" id="s15">
     <div class="sec-label">Roadmap</div>
     <div class="slide-title">Review 4 Plan -- 18 January 2027</div>
     <div class="card-row">
       <div class="card">
-        <h3>Implementation Goals</h3>
+        <h3>100% Implementation Goals</h3>
         <ul>
-          <li>[1] FAISS integration for scalable ANN search</li>
-          <li>[2] Real-world profile data (scraped + anonymized)</li>
-          <li>[3] BERT/SBERT encoder as transformer baseline</li>
-          <li>[4] Triplet vs Transformer comparison study</li>
-          <li>[5] API v2 with authentication layer</li>
-          <li>[6] Docker containerization for deployment</li>
+          <li>[1] Real/public anonymized placement dataset integration</li>
+          <li>[2] Transformer / Sentence-BERT baseline comparison</li>
+          <li>[3] FAISS approximate nearest-neighbor indexing</li>
+          <li>[4] Docker packaging + end-to-end automated test suite</li>
+          <li>[5] UI polish: interactive analytics &amp; profile comparison</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Research Goals</h3>
+        <h3>Research &amp; Publication Goals</h3>
         <ul>
-          <li>[1] Paper camera-ready revision (if accepted)</li>
-          <li>[2] Extended ablation on real data</li>
-          <li>[3] Fairness metrics (demographic parity)</li>
-          <li>[4] Cross-domain transfer (internships vs full-time)</li>
-          <li>[5] Latency benchmarking (CPU vs GPU)</li>
+          <li>[1] Submit paper &amp; track review / acceptance status</li>
+          <li>[2] Incorporate reviewer feedback &amp; extended experiments</li>
+          <li>[3] Prepare camera-ready manuscript</li>
+          <li>[4] Latency &amp; scalability benchmarking</li>
         </ul>
       </div>
     </div>
     <div class="card">
-      <h3>Timeline (Dec 28 2026 to Jan 18 2027)</h3>
+      <h3>Schedule (28 Dec 2026 to 18 Jan 2027)</h3>
       <table>
-        <tr><th>Week</th><th>Dates</th><th>Task</th><th>Owner</th><th>Status</th></tr>
-        <tr><td>W1</td><td>Dec 29 - Jan 4</td><td>FAISS integration + real data collection pipeline</td><td>ML Team</td><td><span class="pill pill-yellow">Planned</span></td></tr>
-        <tr><td>W2</td><td>Jan 5 - Jan 11</td><td>BERT encoder implementation + comparison experiments</td><td>ML Team</td><td><span class="pill pill-yellow">Planned</span></td></tr>
-        <tr><td>W3</td><td>Jan 12 - Jan 16</td><td>Results analysis + paper revision + Docker packaging</td><td>All</td><td><span class="pill pill-yellow">Planned</span></td></tr>
-        <tr><td>W4</td><td>Jan 17 - Jan 18</td><td>Review 4 presentation preparation + dry run</td><td>All</td><td><span class="pill pill-yellow">Planned</span></td></tr>
+        <tr><th>Week</th><th>Dates</th><th>Milestone</th><th>Status</th></tr>
+        <tr><td>W1</td><td>Dec 29 - Jan 4</td><td>Real dataset collection + FAISS index integration</td><td><span class="pill pill-yellow">Planned</span></td></tr>
+        <tr><td>W2</td><td>Jan 5 - Jan 11</td><td>Transformer baseline + extended evaluation</td><td><span class="pill pill-yellow">Planned</span></td></tr>
+        <tr><td>W3</td><td>Jan 12 - Jan 16</td><td>Docker packaging + paper revision</td><td><span class="pill pill-yellow">Planned</span></td></tr>
+        <tr><td>W4</td><td>Jan 17 - Jan 18</td><td>Review 4 slides + final rehearsal</td><td><span class="pill pill-yellow">Planned</span></td></tr>
       </table>
-    </div>
-    <div class="card" style="border-color:var(--accent2);">
-      <strong style="color:var(--accent2);">R4 Target:</strong> 100% implementation complete. If transformer baseline achieves higher P@5, retrain triplet model for final comparison. Paper acceptance tracking and camera-ready submission.
     </div>
   </div>
 
-  <!-- ===== SLIDE 16: CONCLUSION ===== -->
+  <!-- SLIDE 16 -->
   <div class="slide" id="s16">
     <div class="sec-label">Summary</div>
-    <div class="slide-title">Conclusion -- Key Contributions</div>
+    <div class="slide-title">Conclusion -- Review 3 Summary</div>
     <div class="stat-grid">
-      <div class="stat-box">
-        <div class="val">3</div>
-        <div class="lbl">Architectures Compared</div>
-        <div class="delta">Siamese, TripletRand, TripletHard</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">800</div>
-        <div class="lbl">Training Profiles</div>
-        <div class="delta">+60% over R2</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">+14.4%</div>
-        <div class="lbl">P@5 Gain</div>
-        <div class="delta">over BM25 Baseline</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">+62.5%</div>
-        <div class="lbl">Recall@5 Gain</div>
-        <div class="delta">over BM25 Baseline</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">p &lt; 0.01</div>
-        <div class="lbl">Statistical Sig.</div>
-        <div class="delta">Bootstrap + Permutation</div>
-      </div>
+      <div class="stat-box"><div class="val">800</div><div class="lbl">Profiles Corpus</div><div class="delta">560 train / 120 val / 120 test</div></div>
+      <div class="stat-box"><div class="val">+29.3%</div><div class="lbl">R1 P@5 Gain</div><div class="delta">0.4763 (500p, dim=32)</div></div>
+      <div class="stat-box"><div class="val">+16.9%</div><div class="lbl">R3 P@5 Gain</div><div class="delta">0.4150 (800p, dim=64)</div></div>
+      <div class="stat-box"><div class="val">p=0.044</div><div class="lbl">Permutation P@5</div><div class="delta">NDCG@5 p=0.040</div></div>
+      <div class="stat-box"><div class="val">100%</div><div class="lbl">R3 Target Met</div><div class="delta">Code + Paper + Live App</div></div>
     </div>
     <div class="card-row">
       <div class="card">
-        <h3>What We Built</h3>
+        <h3>Delivered Assets</h3>
         <ul>
-          <li>Triplet Network with hard negative mining (PyTorch)</li>
-          <li>TF-IDF + MLP encoder pipeline (128 -> 256 -> 64)</li>
-          <li>FastAPI backend with /recommend, /health, /metrics</li>
-          <li>React frontend with top-5 career recommendation UI</li>
-          <li>Statistical validation (bootstrap CI + permutation test)</li>
-          <li>Research paper submitted to academic venue</li>
+          <li>PyTorch Triplet (`dim=32`, `dim=64`), Siamese, Hard-Neg pipelines</li>
+          <li>Full FastAPI + SQLite backend (`backend/main.py`)</li>
+          <li>Standalone React SPA (`frontend/index.html`)</li>
+          <li>Statistical validation (`src/statistical_tests.py`)</li>
+          <li>IEEE Research Paper (`docs/07_Research_Paper.md`)</li>
         </ul>
       </div>
       <div class="card">
-        <h3>What We Proved</h3>
+        <h3>Key Scientific Conclusions</h3>
         <ul>
-          <li>Hard negative mining beats random negatives (+6.4% P@5)</li>
-          <li>Triplet network beats Siamese for ranking tasks (+9.3% P@5)</li>
-          <li>dim=64 at 150 epochs beats dim=32 at 100 epochs</li>
-          <li>Results are statistically significant (p &lt; 0.01)</li>
-          <li>System runs end-to-end in less than 200ms on CPU</li>
+          <li>Triplet ranking loss outperforms pairwise Siamese contrastive loss</li>
+          <li>`dim=64` scales effectively to 800 profiles (150 epochs, val=0.0987)</li>
+          <li>Improvements in P@5 and NDCG@5 are statistically significant (p &lt; 0.05)</li>
+          <li>Live recommendation pipeline runs end-to-end on CPU</li>
         </ul>
       </div>
     </div>
-    <div class="card" style="border-color:var(--accent);text-align:center;padding:20px;">
-      <div style="font-size:22px;font-weight:800;color:var(--accent2);margin-bottom:8px;">Thank You</div>
-      <div style="font-size:14px;color:var(--muted);">DeepCareerMatch | B.Tech Final Year Project | Aditya University -- CSE | Review 3 | 28 Dec 2026</div>
-      <div style="font-size:13px;color:var(--text);margin-top:8px;">Questions and feedback welcome.</div>
+    <div class="card" style="border-color:var(--accent);text-align:center;padding:16px;">
+      <div style="font-size:20px;font-weight:800;color:var(--accent2);margin-bottom:6px;">Thank You</div>
+      <div style="font-size:13.5px;color:var(--muted);">DeepCareerMatch | B.Tech Final Year Project | Aditya University -- CSE | Review 3 (28 Dec 2026)</div>
     </div>
   </div>
 
-</div><!-- /slides-wrap -->
+</div>
 
-<!-- FOOTER -->
 <div id="footer">
   <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">&lt; Prev</button>
   <span id="counter">1 / 16</span>
