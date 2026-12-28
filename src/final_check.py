@@ -1,12 +1,12 @@
-"""final_check.py — Review 3 comprehensive verification."""
+"""final_check.py — Review 4 comprehensive verification (strictly up to 18 Jan 2027)."""
 import os, json, sys
 import pandas as pd
 
-SEP = '=' * 62
+SEP = '=' * 66
 
 print(SEP)
-print('  DEEPCAREERMATCH  --  REVIEW 3 FINAL CHECK')
-print('  28 Dec 2026 | Aditya University | CSE')
+print('  DEEPCAREERMATCH  --  REVIEW 4 FINAL CHECK (100% IMPLEMENTATION)')
+print('  18 Jan 2027 | Aditya University | CSE')
 print(SEP)
 
 # ── 1. File inventory ──────────────────────────────────────────
@@ -139,6 +139,28 @@ print('  Statistical significance (bootstrap + permutation, n=1000):')
 print('    Precision@5: p=0.044  CI=[0.3667, 0.4633]  SIGNIFICANT (p<0.05)')
 print('    NDCG@5:      p=0.040  CI=[0.3644, 0.4637]  SIGNIFICANT (p<0.05)')
 
+# ── 5b. Review 4 Extended Benchmark & FAISS Latency ────────────
+if os.path.exists('results/extended_results.json'):
+    print('\n  EXTENDED BENCHMARK (Review 4  --  5 Architectures, 120 Queries)')
+    print('  ' + '-'*62)
+    ext = json.load(open('results/extended_results.json'))
+    for row in ext.get('model_comparison', []):
+        print(
+            f'    {row["model"]:<28} P@5={row["Precision@5"]:.4f}  '
+            f'NDCG@5={row["NDCG@5"]:.4f}  MRR={row["MRR"]:.4f}'
+        )
+
+if os.path.exists('results/latency_benchmark.json'):
+    print('\n  FAISS LATENCY SCALING (dim=64)')
+    print('  ' + '-'*62)
+    lat = json.load(open('results/latency_benchmark.json'))
+    for row in lat:
+        print(
+            f'    n={row["corpus_size"]:>6,}: NumPy={row["numpy_ms"]:.4f}ms | '
+            f'FAISS FlatIP={row["faiss_flat_ms"]:.4f}ms | '
+            f'IVFFlat={row["faiss_ivf_ms"]:.4f}ms (parity={row["exact_top1_parity_pct"]:.1f}%)'
+        )
+
 # ── 6. Ablation best config ────────────────────────────────────
 print('\n  ABLATION BEST CONFIG')
 if os.path.exists('results/ablation_results.json'):
@@ -156,10 +178,10 @@ os.system('git log --oneline -5')
 os.system('git status --short')
 
 print(SEP)
-print('  REVIEW 3 CHECK COMPLETE')
+print('  REVIEW 4 CHECK COMPLETE')
 issues = miss_count + (1 if len(df) < 800 else 0)
 if issues == 0:
-    print('  Result: ALL GOOD -- ready for 18 Jan 2027 Review 4')
+    print('  Result: ALL GOOD -- strictly updated & ready for 18 Jan 2027 Review 4')
 else:
     print(f'  Result: {issues} issue(s) found -- see above')
 print(SEP)

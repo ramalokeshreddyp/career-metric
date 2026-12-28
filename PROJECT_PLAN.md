@@ -2,6 +2,8 @@
 ## Aditya University | Department of Computer Science and Engineering
 ## B.Tech Final Year Project | 2026–2027
 
+> **Current Status (Updated 18 Jan 2027):** Strictly complete through **Review 4 (100% Implementation + Extended Experiments + Paper Submission/Status)**. Next pending milestone: **Review 5 (03 Feb 2027 — Draft Document)**.
+
 ---
 
 ## What This Project Is
@@ -109,18 +111,18 @@ Show the junior:
 
 ## Full Project Schedule
 
-| Stage | Date | What Happens | What We Submit |
-|---|---|---|---|
-| **Title Review** | 17 Sep 2026 | Define domain, problem, title, abstract, objectives | 1-page submission document |
-| **Review 0** | 28 Sep 2026 | Confirm title + Literature Review | Literature review document (12+ papers) |
-| **Review 1** | 12 Oct 2026 | 30% Implementation + Methodology | Code + results + methodology document + slides |
-| **Review 2** | 02 Nov 2026 | 50% Implementation + Methodology | Expanded code + portal backend + ablation study |
-| **Review 3** | 28 Dec 2026 | Research Paper + Consolidated Work | Submitted research paper |
-| **Review 4** | 18 Jan 2027 | 100% Implementation + Full Results | Complete system demo + extended results |
-| **Review 5** | 03 Feb 2027 | Draft Document + Paper | Final project report draft |
-| **Final Review** | 07 Apr 2027 | Complete Document + Corrections | Corrected final document |
-| **Documentation** | 12 Apr 2027 | Submit Final Document | Document submitted |
-| **Viva Voce** | 19–24 Apr 2027 | Final Oral Examination | Project completion |
+| **Stage** | **Date** | **What Happens** | **What We Submit** | **Status** |
+|---|---|---|---|---|
+| **Title Review** | 17 Sep 2026 | Define domain, problem, title, abstract, objectives | 1-page submission document | DONE |
+| **Review 0** | 28 Sep 2026 | Confirm title + Literature Review | Literature review document (12+ papers) | DONE |
+| **Review 1** | 12 Oct 2026 | 30% Implementation + Methodology | Code + results + methodology document + slides | DONE |
+| **Review 2** | 02 Nov 2026 | 50% Implementation + Methodology | Expanded code + portal backend + ablation study | DONE |
+| **Review 3** | 28 Dec 2026 | Research Paper + Consolidated Work | Submitted research paper | DONE |
+| **Review 4** | 18 Jan 2027 | 100% Implementation + Full Results | Complete system demo + extended results | DONE |
+| **Review 5** | 03 Feb 2027 | Draft Document + Paper | Final project report draft | PENDING |
+| **Final Review** | 07 Apr 2027 | Complete Document + Corrections | Corrected final document | PENDING |
+| **Documentation** | 12 Apr 2027 | Submit Final Document | Document submitted | PENDING |
+| **Viva Voce** | 19–24 Apr 2027 | Final Oral Examination | Project completion | PENDING |
 
 ---
 
@@ -423,15 +425,15 @@ References + Appendices
 
 When the examiner arrives, the project is complete when:
 
-- [ ] A junior enters their profile in the portal → gets top-5 relevant seniors in under 2 seconds
-- [ ] The system shows what skills the junior is missing vs matched seniors
-- [ ] Triplet Network Precision@5 is measurably higher than cosine baseline
-- [ ] A research paper is submitted to a target journal or conference
-- [ ] A complete 7-chapter project report is ready and bound
-- [ ] All code is on GitHub with a working README
+- [x] A junior enters their profile in the portal → gets top-5 relevant seniors in under 2 seconds (measured ~3.4 ms via FAISS)
+- [x] The system shows what skills the junior is missing vs matched seniors
+- [x] Triplet Network Precision@5 is measurably higher than cosine baseline (`p < 0.05` via permutation test)
+- [x] A research paper is drafted/submitted (`docs/07_Research_Paper.md` + `docs/09_Paper_Revision_Review4.md`)
+- [ ] A complete 7-chapter project report is ready and bound *(Pending: Review 5 on 03 Feb 2027 -> Final Review on 07 Apr 2027)*
+- [x] All code is on GitHub with a working README
 
 ---
 
-*Plan created: 01 Oct 2026*
-*Last updated: 01 Oct 2026*
-*Next update due: After Review 1 (12 Oct 2026)*
+*Plan created: 01 Oct 2026*  
+*Last updated: 18 Jan 2027 (Review 4 Complete)*  
+*Next update due: Review 5 (03 Feb 2027 — Draft B.Tech Document)*

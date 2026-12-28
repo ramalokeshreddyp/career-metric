@@ -1329,7 +1329,7 @@ function AboutTab() {
 
       {/* Results Table */}
       <div className="about-card" style={{marginBottom:"1.5rem"}}>
-        <h3>📊 Experimental Results (800-Profile Test Set, 120 Queries)</h3>
+        <h3>📊 Experimental Results (800-Profile Test Set, 120 Queries — Review 4)</h3>
         <table className="results-table" style={{marginTop:"0.5rem"}}>
           <thead>
             <tr>
@@ -1345,22 +1345,43 @@ function AboutTab() {
               <td>Cosine Baseline (22-dim raw)</td>
               <td className="worse">0.3550</td>
               <td className="worse">0.1356</td>
-              <td className="worse">0.5158</td>
+              <td className="worse">0.5171</td>
               <td className="worse">0.3520</td>
             </tr>
             <tr>
-              <td><strong>Triplet Network R3 (dim=64)</strong></td>
+              <td>Autoencoder (dim=64, unsupervised)</td>
+              <td className="worse">0.3250</td>
+              <td className="worse">0.1141</td>
+              <td className="worse">0.4888</td>
+              <td className="worse">0.3212</td>
+            </tr>
+            <tr>
+              <td>Siamese Net (dim=64, contrastive)</td>
+              <td>0.3867</td>
+              <td>0.1452</td>
+              <td>0.5269</td>
+              <td>0.3939</td>
+            </tr>
+            <tr>
+              <td><strong>Triplet MLP (dim=64, Production + FAISS)</strong></td>
               <td className="better">0.4150</td>
               <td className="better">0.1500</td>
-              <td className="better">0.5610</td>
+              <td className="better">0.5617</td>
               <td className="better">0.4130</td>
             </tr>
             <tr>
-              <td style={{color:"var(--muted)",fontSize:"0.82rem"}} colSpan={1}>Relative Gain (p &lt; 0.05 on P@5, NDCG@5)</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+16.9%</td>
+              <td><strong>Attention-Triplet (dim=64, 4-Head)</strong></td>
+              <td className="better">0.4250</td>
+              <td className="better">0.1464</td>
+              <td className="better">0.5988</td>
+              <td className="better">0.4350</td>
+            </tr>
+            <tr>
+              <td style={{color:"var(--muted)",fontSize:"0.82rem"}} colSpan={1}>Best R4 Gain vs Baseline (p &lt; 0.05 on MLP P@5, NDCG@5)</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+19.7%</td>
               <td style={{color:"var(--accent)",fontWeight:700}}>+10.6%</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+8.8%</td>
-              <td style={{color:"var(--accent)",fontWeight:700}}>+17.3%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+15.8%</td>
+              <td style={{color:"var(--accent)",fontWeight:700}}>+23.6%</td>
             </tr>
           </tbody>
         </table>
@@ -1391,7 +1412,7 @@ function AboutTab() {
             <strong style={{color:"var(--text)"}}>University:</strong> Aditya University<br />
             <strong style={{color:"var(--text)"}}>Department:</strong> Computer Science &amp; Engineering<br />
             <strong style={{color:"var(--text)"}}>Programme:</strong> B.Tech — Final Year Project<br />
-            <strong style={{color:"var(--text)"}}>Academic Year:</strong> 2025–2026<br />
+            <strong style={{color:"var(--text)"}}>Academic Year:</strong> 2026–2027 (Review 4 — 100% Complete)<br />
             <strong style={{color:"var(--text)"}}>Domain:</strong> Deep Learning / Information Retrieval
           </p>
         </div>

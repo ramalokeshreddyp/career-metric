@@ -258,8 +258,9 @@ data/
   test.csv               (120 profiles)
 
 models/
-  best_model.pth         (179KB — Review 1, dim=32, epoch 97)
-  best_model_dim64.pth   (205KB — Review 3, dim=64, epoch 129)
+  best_model.pth              (179KB — Review 1, dim=32, epoch 97)
+  best_model_dim64.pth        (205KB — Review 3/4, dim=64, epoch 129)
+  attention_triplet_dim64.pth (232KB — Review 4, Attention-Triplet dim=64)
 
 results/
   loss_curve.png
@@ -267,6 +268,7 @@ results/
   loss_history_dim64.json
   tsne_by_role.png
   tsne_by_outcome.png
+  tsne_dim64_r4.png
   similarity_heatmap.png
   evaluation_results.json
   evaluation_results_r3.json
@@ -274,6 +276,11 @@ results/
   qualitative_example.txt
   ablation_results.json
   ablation_chart.png
+  extended_results.json
+  extended_comparison_chart.png
+  role_breakdown_chart.png
+  latency_benchmark.json
+  latency_chart.png
 ```
 
 ---
@@ -285,31 +292,33 @@ results/
 python src/run_pipeline.py
 ```
 
-### Review 3 dim=64 training
+### Review 3 dim=64 training & evaluation
 ```bash
 python -u src/train_dim64.py
-```
-
-### Review 3 evaluation (3-way comparison)
-```bash
 python -u src/evaluate_dim64.py
-```
-
-### Statistical significance tests
-```bash
 python -u src/statistical_tests.py
 ```
 
-### Ablation study
+### Review 4 extended experiments & FAISS benchmark
 ```bash
-python -u src/ablation_study.py
+python -u src/faiss_index.py
+python -u src/extended_experiments.py
 ```
 
-### Backend server
+### Automated tests & verification
 ```bash
-cd backend
-pip install fastapi uvicorn sqlalchemy
-uvicorn main:app --reload --port 8000
+python -m pytest -v tests/test_end_to_end.py
+python -u src/final_check.py
+```
+
+### Backend server (from project root)
+```bash
+uvicorn backend.main:app --reload --port 8000
+```
+
+### Docker deployment
+```bash
+docker compose up --build
 ```
 
 ### Frontend
