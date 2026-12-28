@@ -5,7 +5,7 @@ Pydantic request/response models for the DeepCareerMatch API.
 """
 
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ── Request Schemas ───────────────────────────────────────────────────────────
@@ -50,8 +50,8 @@ class ProfileSubmit(BaseModel):
         description="Placement outcome for seniors: Placed / Not Placed / Higher Studies"
     )
 
-    class Config:
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "name": "Alice Kumar",
                 "student_id": "CS2024001",
@@ -75,6 +75,7 @@ class ProfileSubmit(BaseModel):
                 "is_senior": False,
             }
         }
+    )
 
 
 # ── Response Schemas ──────────────────────────────────────────────────────────
@@ -150,8 +151,7 @@ class ProfileResponse(BaseModel):
     is_senior: bool
     outcome: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PaginatedProfilesResponse(BaseModel):

@@ -1,139 +1,86 @@
 # DeepCareerMatch — Frontend
 
-> **A zero-dependency, single-file React SPA** for the Deep Learning Career Matching Portal.  
+> **A zero-dependency, single-file React 18 SPA** for the Deep Learning Career Matching Portal.  
 > No Node.js, no npm, no build step required.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
-### Option A — With Backend (Full Mode)
+### Option A — With Live Backend + FAISS (Full Mode)
 
 1. **Start the FastAPI backend** from the project root:
    ```bash
    uvicorn backend.main:app --reload --port 8000
    ```
 
-2. **Open the frontend** — simply double-click or open in any browser:
+2. **Open the frontend** in any browser:
    ```
    frontend/index.html
    ```
 
-3. Fill in your profile on the **Submit Profile** tab and click **Find My Career Match**.
+3. Check the green **Backend Online (`best_model_dim64.pth`)** badge on Home, submit a profile, view live FAISS recommendations, or open the **Analytics** and **Admin** tabs.
 
 ---
 
-### Option B — Demo Mode (No Backend Needed)
+### Option B — Demo Mode (Offline)
 
-Just open `frontend/index.html` in any browser.
-
-If the backend is not running, the app **automatically falls back to Demo Mode** when you submit a profile:
-- A warning banner is shown at the top of the Results tab.
-- 5 realistic mock senior profiles are displayed with similarity scores.
-- Skill gap analysis and a recommended path are shown.
-
-> Demo Mode is perfect for offline presentations and professor demos.
+Open `frontend/index.html` directly in any browser without running the backend:
+- **Submit Profile** automatically falls back to simulated demo matches if port 8000 is unreachable.
+- **Analytics** displays the cached verified Review 4 benchmark numbers.
 
 ---
 
-## 📁 File Structure
+## App Tabs (6 Tabs — Review 4 Complete)
 
-```
-frontend/
-└── index.html          # Entire app — React + styles + logic, all in one file
-```
-
-The application uses:
-- **React 18** via unpkg CDN
-- **Babel Standalone** for in-browser JSX transpilation
-- **No external CSS files** — all styles are inline in `<style>`
-
----
-
-## 🖥️ Browser Compatibility
-
-| Browser        | Support |
-|----------------|---------|
-| Chrome / Edge  | ✅ Full  |
-| Firefox        | ✅ Full  |
-| Safari         | ✅ Full  |
-| IE 11          | ❌ No    |
+| Tab | Description |
+|---|---|
+| **Home** | Hero section, live `/health` status indicator, 800-profile / 64-dim / Triplet stats |
+| **Submit Profile** | Full student profile form mapped to `ProfileSubmit` schema |
+| **Results** | Top-5 matched seniors, similarity bars, millisecond latency badge (`FAISS IndexFlatIP`), missing skills, roadmap |
+| **Analytics** | Live 5-architecture comparison, per-role breakdown, fairness audit, and FAISS latency scaling from `/api/analytics` |
+| **Admin** | HMAC-JWT Admin login (`admin` / `aditya@2027`), 800-profile SQLite directory, live senior onboarding into FAISS |
+| **About** | Project overview, 22-dim feature vector, 5-model benchmark table, links |
 
 ---
 
-## 🗂️ App Tabs
+## API Integration (`POST http://localhost:8000/api/profiles/submit`)
 
-| Tab              | Description |
-|------------------|-------------|
-| **Home**         | Hero section, feature cards, stats bar |
-| **Submit Profile** | Full student profile form — sliders, toggles, skill buttons |
-| **Results**      | Top-5 matched seniors, similarity bars, skill gaps, roadmap |
-| **About**        | Project description, algorithm explanation, benchmark table |
-
----
-
-## 🔌 API Integration
-
-The app calls a single endpoint:
-
-```
-POST http://localhost:8000/api/profiles/submit
-Content-Type: application/json
-
+```json
 {
   "name": "Lokesh Reddy",
   "student_id": "20BCE7890",
   "cgpa": 8.5,
   "backlogs": 0,
-  "skills": ["Python", "ML", "SQL"],
-  "dsa_rating": "Good",
   "internship": true,
-  "projects": 3,
-  "certifications": 2,
+  "num_projects": 3,
+  "dsa_rating": 2,
+  "python_skill": true,
+  "java_skill": false,
+  "javascript_skill": false,
+  "react_skill": false,
+  "nodejs_skill": false,
+  "sql_skill": true,
+  "mongodb_skill": false,
+  "cloud_skill": false,
+  "ml_skill": true,
+  "num_certifications": 2,
   "target_role": "Data Science",
-  "prep_duration": 6
+  "prep_duration_months": 6,
+  "is_senior": false
 }
 ```
 
-Expected response shape:
-```json
-{
-  "matches": [
-    {
-      "student_id": "SR2021001",
-      "target_role": "Data Science",
-      "similarity": 0.921,
-      "cgpa": 8.7,
-      "outcome": "Placed at MNC"
-    }
-  ],
-  "missing_skills": ["Cloud", "MongoDB"],
-  "recommended_path": "Based on your profile..."
-}
-```
+Response includes `profile_id`, `matches` (top 5), `missing_skills`, `recommended_path`, `inference_time_ms`, and `search_backend`.
 
 ---
 
-## 🎨 Design
+## Academic Information
 
-| Token            | Value       |
-|------------------|-------------|
-| Background       | `#0f172a`   |
-| Card Surface     | `#1e293b`   |
-| Accent Blue      | `#3b82f6`   |
-| Accent Indigo    | `#6366f1`   |
-| Success Green    | `#22c55e`   |
-| Warning Amber    | `#f59e0b`   |
-| Danger Red       | `#ef4444`   |
-
----
-
-## 🏫 Academic Information
-
-| Field       | Value |
-|-------------|-------|
-| University  | Aditya University |
-| Department  | Computer Science & Engineering |
-| Programme   | B.Tech — Final Year Project |
-| Year        | 2025–2026 |
-| GitHub      | [ramalokeshreddyp/career-metric](https://github.com/ramalokeshreddyp/career-metric) |
+| Field | Value |
+|---|---|
+| University | Aditya University |
+| Department | Computer Science & Engineering |
+| Programme | B.Tech — Final Year Project |
+| Year | 2026–2027 (Review 4 — 100% Complete) |
+| GitHub | [ramalokeshreddyp/career-metric](https://github.com/ramalokeshreddyp/career-metric) |

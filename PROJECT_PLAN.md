@@ -30,9 +30,9 @@ The core idea:
 | **Problem Type** | Profile Similarity Retrieval + Personalized Recommendation |
 | **Language** | Python (Deep Learning) + JavaScript (Frontend) |
 | **DL Framework** | PyTorch |
-| **Backend** | FastAPI |
-| **Frontend** | React.js |
-| **Database** | PostgreSQL |
+| **Backend** | FastAPI + HMAC-JWT + FAISS |
+| **Frontend** | React 18 SPA (6 Tabs) |
+| **Database** | SQLite (active, 800+ seeded) / PostgreSQL-ready |
 | **Repository** | https://github.com/ramalokeshreddyp/career-metric |
 
 ---
@@ -414,9 +414,10 @@ References + Appendices
 | Data Processing | Pandas, NumPy | Dataset handling |
 | Preprocessing | Scikit-learn | Normalization, encoding |
 | Visualization | Matplotlib, Scikit-learn TSNE | Embedding plots, heatmaps |
-| Backend API | FastAPI + Uvicorn | REST endpoints |
-| Frontend | React.js + Tailwind CSS | User interface |
-| Database | PostgreSQL | Data persistence |
+| Backend API | FastAPI + Uvicorn + HMAC-JWT | REST endpoints & auth |
+| Vector Search | FAISS (`IndexFlatIP` / `IVFFlat`) | Sub-ms similarity retrieval |
+| Frontend | React 18 SPA | 6-tab user & admin interface |
+| Database | SQLite (`career_match.db`) / PostgreSQL-ready | Data persistence (800+ profiles) |
 | Version Control | GitHub | Code management |
 
 ---

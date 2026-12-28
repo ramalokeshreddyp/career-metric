@@ -9,6 +9,7 @@ Run with:
 API docs: http://localhost:8000/docs
 """
 
+from contextlib import asynccontextmanager
 import json
 import logging
 import os
@@ -54,11 +55,29 @@ logging.basicConfig(
 )
 logger = logging.getLogger("main")
 
+
+# ── Lifespan (Startup / Shutdown) ─────────────────────────────────────────────
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Create DB tables, seed 800 senior profiles, and warm up the ML + FAISS engine."""
+    logger.info("Creating database tables ...")
+    create_tables()
+    _seed_seniors_if_empty()
+    logger.info("Warming up ML + FAISS engine ...")
+    try:
+        ml_engine._load()
+        logger.info("ML engine ready (FAISS=%s).", ml_engine.faiss_enabled)
+    except Exception as exc:
+        logger.warning("ML engine warm-up failed (will retry on first request): %s", exc)
+    yield
+
+
 # ── FastAPI app ───────────────────────────────────────────────────────────────
 app = FastAPI(
     title="DeepCareerMatch API",
-    description="Career profile matching powered by deep learning triplet embeddings.",
+    description="Career profile matching powered by deep learning triplet embeddings and FAISS.",
     version="1.0",
+    lifespan=lifespan,
 )
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
@@ -122,21 +141,6 @@ def _seed_seniors_if_empty() -> None:
             logger.info("Seeded %d historical senior profiles into SQLite.", len(to_insert))
     finally:
         db.close()
-
-
-# ── Startup ───────────────────────────────────────────────────────────────────
-@app.on_event("startup")
-def on_startup():
-    """Create DB tables, seed 800 senior profiles, and warm up the ML + FAISS engine."""
-    logger.info("Creating database tables ...")
-    create_tables()
-    _seed_seniors_if_empty()
-    logger.info("Warming up ML + FAISS engine ...")
-    try:
-        ml_engine._load()
-        logger.info("ML engine ready (FAISS=%s).", ml_engine.faiss_enabled)
-    except Exception as exc:
-        logger.warning("ML engine warm-up failed (will retry on first request): %s", exc)
 
 
 # ── Helper ────────────────────────────────────────────────────────────────────
