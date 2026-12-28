@@ -34,8 +34,9 @@ results/*.txt
 .idea/
 *.sublime-project
 
-# Database files (created at runtime)
+# Database & test cache
 *.db
+.pytest_cache/
 
 # OS
 .DS_Store

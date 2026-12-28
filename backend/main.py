@@ -26,7 +26,14 @@ _PROJECT_ROOT = os.path.dirname(_THIS_DIR)
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from backend.database import StudentProfile, get_db, create_tables
+from backend.database import StudentProfile, SessionLocal, get_db, create_tables
+from backend.auth import (
+    ADMIN_USERNAME,
+    ADMIN_PASSWORD,
+    TOKEN_TTL_SECONDS,
+    create_access_token,
+    require_admin,
+)
 from backend.schemas import (
     ProfileSubmit,
     ProfileSubmitResponse,
@@ -35,8 +42,10 @@ from backend.schemas import (
     RecommendationResponse,
     TopMatch,
     StatsResponse,
+    AdminLoginRequest,
+    AdminLoginResponse,
 )
-from backend.ml_engine import engine as ml_engine, TARGET_ROLES
+from backend.ml_engine import engine as ml_engine, TARGET_ROLES, CSV_PATH
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -63,16 +72,69 @@ app.add_middleware(
 )
 
 
+# ── Database Seeding ──────────────────────────────────────────────────────────
+def _seed_seniors_if_empty() -> None:
+    """Seed SQLite with historical senior profiles from student_profiles.csv if no seniors exist."""
+    import pandas as pd
+
+    if not os.path.exists(CSV_PATH):
+        return
+    db = SessionLocal()
+    try:
+        senior_count = db.query(StudentProfile).filter(StudentProfile.is_senior.is_(True)).count()
+        if senior_count > 0:
+            return
+        df = pd.read_csv(CSV_PATH)
+        existing_ids = {row[0] for row in db.query(StudentProfile.student_id).all()}
+        to_insert = []
+        for _, r in df.iterrows():
+            sid = str(r["student_id"])
+            if sid in existing_ids:
+                continue
+            to_insert.append(
+                StudentProfile(
+                    name=f"Senior {sid}",
+                    student_id=sid,
+                    cgpa=float(r["cgpa"]),
+                    backlogs=int(r["backlogs"]),
+                    internship=bool(int(r["internship"])),
+                    num_projects=int(r["num_projects"]),
+                    dsa_rating=int(r["dsa_rating"]),
+                    python_skill=bool(int(r["python_skill"])),
+                    java_skill=bool(int(r["java_skill"])),
+                    javascript_skill=bool(int(r["javascript_skill"])),
+                    react_skill=bool(int(r["react_skill"])),
+                    nodejs_skill=bool(int(r["nodejs_skill"])),
+                    sql_skill=bool(int(r["sql_skill"])),
+                    mongodb_skill=bool(int(r["mongodb_skill"])),
+                    cloud_skill=bool(int(r["cloud_skill"])),
+                    ml_skill=bool(int(r["ml_skill"])),
+                    num_certifications=int(r["num_certifications"]),
+                    target_role=str(r["target_role"]),
+                    prep_duration_months=int(r["prep_duration_months"]),
+                    is_senior=True,
+                    outcome=str(r["outcome"]),
+                )
+            )
+        if to_insert:
+            db.bulk_save_objects(to_insert)
+            db.commit()
+            logger.info("Seeded %d historical senior profiles into SQLite.", len(to_insert))
+    finally:
+        db.close()
+
+
 # ── Startup ───────────────────────────────────────────────────────────────────
 @app.on_event("startup")
 def on_startup():
-    """Create DB tables and warm up the ML engine on startup."""
+    """Create DB tables, seed 800 senior profiles, and warm up the ML + FAISS engine."""
     logger.info("Creating database tables ...")
     create_tables()
-    logger.info("Warming up ML engine ...")
+    _seed_seniors_if_empty()
+    logger.info("Warming up ML + FAISS engine ...")
     try:
         ml_engine._load()
-        logger.info("ML engine ready.")
+        logger.info("ML engine ready (FAISS=%s).", ml_engine.faiss_enabled)
     except Exception as exc:
         logger.warning("ML engine warm-up failed (will retry on first request): %s", exc)
 
@@ -120,7 +182,7 @@ def root():
 
 @app.get("/health", tags=["Health"])
 def health():
-    """Alias health endpoint returning ML engine status and corpus metadata."""
+    """Alias health endpoint returning ML engine status, FAISS flag, and corpus metadata."""
     try:
         ml_engine._ensure_loaded()
         loaded = True
@@ -130,8 +192,62 @@ def health():
         "status": "ok" if loaded else "degraded",
         "model": os.path.basename(ml_engine.model_path),
         "embedding_dim": ml_engine.embedding_dim,
+        "faiss_enabled": ml_engine.faiss_enabled,
         "profiles_indexed": len(ml_engine._train_df) if ml_engine._train_df is not None else 0,
     }
+
+
+@app.get("/api/analytics", tags=["Stats"])
+def get_analytics():
+    """Return full Review 4 analytics: extended model comparisons, role breakdown, fairness, and FAISS latency."""
+    paths = {
+        "extended": os.path.join(_PROJECT_ROOT, "results", "extended_results.json"),
+        "latency": os.path.join(_PROJECT_ROOT, "results", "latency_benchmark.json"),
+        "ablation": os.path.join(_PROJECT_ROOT, "results", "ablation_results.json"),
+        "statistical_tests": os.path.join(_PROJECT_ROOT, "results", "statistical_tests.json"),
+        "evaluation_r3": os.path.join(_PROJECT_ROOT, "results", "evaluation_results_r3.json"),
+    }
+    data = {}
+    for key, path in paths.items():
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                data[key] = json.load(f)
+    return data
+
+
+@app.post("/api/admin/login", response_model=AdminLoginResponse, tags=["Admin"])
+def admin_login(body: AdminLoginRequest):
+    """Issue a signed JWT bearer token for admin operations."""
+    if body.username != ADMIN_USERNAME or body.password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="Invalid admin credentials")
+    token = create_access_token(subject=body.username, role="admin")
+    return AdminLoginResponse(
+        access_token=token,
+        username=body.username,
+        expires_in=TOKEN_TTL_SECONDS,
+    )
+
+
+@app.post("/api/admin/profiles", response_model=ProfileSubmitResponse, tags=["Admin"])
+def admin_add_senior_profile(
+    body: ProfileSubmit,
+    db: Session = Depends(get_db),
+    _claims: dict = Depends(require_admin),
+):
+    """Protected admin endpoint to register a senior profile and immediately index it in FAISS."""
+    body_copy = body.model_copy(update={"is_senior": True, "outcome": body.outcome or "Placed"})
+    resp = submit_profile(body_copy, db)
+    profile = db.query(StudentProfile).filter(StudentProfile.id == resp.profile_id).first()
+    if profile is not None:
+        ml_engine.add_to_corpus(_orm_to_dict(profile))
+    return ProfileSubmitResponse(
+        profile_id=resp.profile_id,
+        message="Senior profile added and indexed in FAISS",
+        recommendations=None,
+        matches=None,
+        missing_skills=[],
+        recommended_path="",
+    )
 
 
 @app.get("/api/roles", tags=["Stats"])
@@ -228,12 +344,16 @@ def submit_profile(body: ProfileSubmit, db: Session = Depends(get_db)):
     recommendations = None
     missing_skills = []
     recommended_path = ""
+    inference_ms = None
+    search_backend = None
     if not body.is_senior:
         try:
             rec = ml_engine.get_recommendations(_orm_to_dict(profile), top_k=5)
             recommendations = rec.get("top_matches", [])
             missing_skills = rec.get("missing_skills", [])
             recommended_path = rec.get("recommended_path", "")
+            inference_ms = rec.get("inference_time_ms")
+            search_backend = rec.get("search_backend")
         except Exception as exc:
             logger.error("Recommendation failed for profile %d: %s", profile.id, exc)
             recommendations = []
@@ -245,6 +365,8 @@ def submit_profile(body: ProfileSubmit, db: Session = Depends(get_db)):
         matches=recommendations,
         missing_skills=missing_skills,
         recommended_path=recommended_path,
+        inference_time_ms=inference_ms,
+        search_backend=search_backend,
     )
 
 
@@ -288,6 +410,8 @@ def get_recommendations(profile_id: int, db: Session = Depends(get_db)):
         top_matches=top_matches,
         missing_skills=rec.get("missing_skills", []),
         recommended_path=rec.get("recommended_path", ""),
+        inference_time_ms=rec.get("inference_time_ms"),
+        search_backend=rec.get("search_backend"),
     )
 
 

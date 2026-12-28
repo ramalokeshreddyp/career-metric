@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DeepCareerMatch - Review 4 Presentation</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --accent:#6366f1;
+    --accent2:#22d3ee;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+    --border:#334155;
+    --good:#22c55e;
+    --warn:#f59e0b;
+    --bad:#ef4444;
+  }
+  body{
+    background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+    height:100vh;overflow:hidden;display:flex;flex-direction:column;
+  }
+  #header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 28px;background:var(--card);border-bottom:2px solid var(--accent);flex-shrink:0;
+  }
+  #header .uni{font-size:13px;font-weight:700;color:var(--accent2);letter-spacing:1px;}
+  #header .badge{
+    background:var(--good);color:#0f172a;font-size:12px;font-weight:800;
+    padding:4px 14px;border-radius:20px;letter-spacing:1.5px;
+  }
+  #progress-bar{height:3px;background:var(--border);flex-shrink:0;}
+  #progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.3s ease;width:5.55%;}
+  #slides-wrap{flex:1;overflow:hidden;position:relative;}
+  .slide{position:absolute;top:0;left:0;right:0;bottom:0;display:none;padding:24px 46px;overflow-y:auto;}
+  .slide.active{display:block;}
+  #footer{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 28px;background:var(--card);border-top:1px solid var(--border);flex-shrink:0;
+  }
+  #counter{font-size:13px;color:var(--muted);}
+  .nav-btn{
+    background:var(--card);border:1px solid var(--border);color:var(--text);
+    padding:6px 20px;border-radius:6px;cursor:pointer;font-size:13px;
+  }
+  .nav-btn:hover{background:var(--accent);border-color:var(--accent);}
+  .sec-label{display:inline-block;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-bottom:6px;}
+  .slide-title{font-size:26px;font-weight:800;color:var(--accent2);margin-bottom:15px;border-left:4px solid var(--accent);padding-left:14px;}
+  h3{font-size:15px;color:var(--accent2);margin:8px 0;}
+  p,li{font-size:13.5px;line-height:1.65;color:var(--text);}
+  ul{padding-left:20px;margin-bottom:8px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:12px;}
+  .card-row{display:flex;gap:14px;margin-bottom:12px;}
+  .card-row .card{flex:1;margin-bottom:0;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:10px;}
+  th{background:var(--accent);color:#fff;padding:8px 10px;text-align:left;font-weight:700;}
+  td{padding:7px 10px;border-bottom:1px solid var(--border);}
+  tr:nth-child(even) td{background:rgba(255,255,255,0.03);}
+  .highlight td{background:rgba(99,102,241,0.2)!important;font-weight:700;}
+  .best td{color:var(--good);}
+  .stat-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .stat-box{flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+  .stat-box .val{font-size:24px;font-weight:800;color:var(--accent2);}
+  .stat-box .lbl{font-size:11px;color:var(--muted);margin-top:4px;}
+  .stat-box .delta{font-size:11.5px;color:var(--good);margin-top:2px;}
+  .code-block{background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:12px;color:#a5f3fc;white-space:pre;overflow-x:auto;margin-bottom:10px;}
+  .pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11.5px;font-weight:700;margin:2px;}
+  .pill-green{background:rgba(34,197,94,0.15);color:var(--good);border:1px solid var(--good);}
+  .pill-blue{background:rgba(99,102,241,0.15);color:var(--accent);border:1px solid var(--accent);}
+  .pill-cyan{background:rgba(34,211,238,0.15);color:var(--accent2);border:1px solid var(--accent2);}
+  .title-center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 160px);text-align:center;}
+  .title-main{font-size:31px;font-weight:800;color:var(--accent2);margin-bottom:12px;line-height:1.3;}
+  .pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;}
+  .pipe-step{background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:9px 12px;text-align:center;min-width:110px;}
+  .pipe-step .ps-title{font-weight:700;color:var(--accent2);font-size:12.5px;}
+  .pipe-step .ps-sub{font-size:11px;color:var(--muted);}
+  .pipe-arrow{color:var(--accent);font-weight:700;}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="uni">ADITYA UNIVERSITY -- CSE</div>
+  <div class="badge">REVIEW 4 | 100% IMPLEMENTATION</div>
+</div>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<div id="slides-wrap">
+
+  <!-- SLIDE 1 -->
+  <div class="slide active" id="s1">
+    <div class="title-center">
+      <div class="sec-label">B.Tech Final Year Project | Department of CSE</div>
+      <div class="title-main">DeepCareerMatch:<br/>100% Implementation, Extended Experiments &amp; Paper Status</div>
+      <p style="color:var(--muted);font-size:16px;">Review 4 Presentation -- 18 January 2027</p>
+      <div style="display:flex;gap:10px;margin:16px 0;flex-wrap:wrap;justify-content:center;">
+        <span class="pill pill-blue">Triplet &amp; Attention Nets</span>
+        <span class="pill pill-cyan">FAISS Vector Search</span>
+        <span class="pill pill-green">FastAPI + JWT + SQLite</span>
+        <span class="pill pill-blue">6-Tab React SPA + Docker</span>
+      </div>
+      <p style="margin-top:12px;"><strong>Aditya University, Surampalem</strong> | Dept. of Computer Science &amp; Engineering</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="s2">
+    <div class="sec-label">Progress Overview</div>
+    <div class="slide-title">Journey from Review 1 to Review 4 (100% Complete)</div>
+    <table>
+      <tr><th>Stage</th><th>Date</th><th>Key Outcome</th><th>Status</th></tr>
+      <tr><td>Title &amp; Review 0</td><td>Sep 2026</td><td>Problem, 14-paper Literature Survey, Research Gap</td><td><span class="pill pill-green">DONE</span></td></tr>
+      <tr><td>Review 1 (30%)</td><td>12 Oct 2026</td><td>500 profiles, Triplet dim=32, P@5=0.4763 (+29.3% rel.)</td><td><span class="pill pill-green">DONE</span></td></tr>
+      <tr><td>Review 2 (50%)</td><td>02 Nov 2026</td><td>Ablation (10 configs), Siamese, Hard Neg Mining, API</td><td><span class="pill pill-green">DONE</span></td></tr>
+      <tr><td>Review 3 (Paper)</td><td>28 Dec 2026</td><td>800 profiles, dim=64, Stat Tests (p&lt;0.05), IEEE Paper</td><td><span class="pill pill-green">DONE</span></td></tr>
+      <tr class="highlight best"><td>Review 4 (100%)</td><td>18 Jan 2027</td><td>5-Arch Benchmark, FAISS, JWT Admin, 6-Tab UI, Docker, Pytest</td><td><span class="pill pill-green">COMPLETE</span></td></tr>
+    </table>
+    <div class="card">
+      <strong>Today's Goal:</strong> Demonstrate 100% end-to-end production system + extended deep learning comparisons + FAISS latency scaling + paper submission status.
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="s3">
+    <div class="sec-label">Extended ML</div>
+    <div class="slide-title">Review 4 New Neural Architectures Implemented</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>1. Unsupervised Autoencoder (`ProfileAutoencoder`)</h3>
+        <ul>
+          <li>Architecture: 22 -> 128 -> 64 (L2 norm) -> 128 -> 22</li>
+          <li>Parameters: 22,614 | Loss: MSE reconstruction (120 epochs)</li>
+          <li>Tests whether unsupervised compression alone suffices without career-outcome metric supervision</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>2. Feature-Token Attention Triplet (`ProfileAttentionEncoder`)</h3>
+        <ul>
+          <li>Projects each of 22 features into a 16-dim learned token</li>
+          <li>4-head Self-Attention + LayerNorm + FFN + TripletLoss</li>
+          <li>Parameters: 56,368 | Models pairwise feature interactions (e.g., CGPA x DSA x Python x TargetRole)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>3. Alongside Existing Supervised Models</h3>
+      <ul>
+        <li><strong>Siamese Network (dim=64):</strong> Pairwise ContrastiveLoss (15,744 params)</li>
+        <li><strong>Triplet MLP (dim=64, Production):</strong> 22 -> 128 -> 64 -> 64 L2-norm (15,744 params, epoch 129, val_loss=0.0987)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" id="s4">
+    <div class="sec-label">Extended Experiments</div>
+    <div class="slide-title">5-Architecture Benchmark (800 Profiles, 120 Queries)</div>
+    <table>
+      <tr><th>Architecture</th><th>Params</th><th>P@1</th><th>P@3</th><th>P@5</th><th>P@10</th><th>NDCG@5</th><th>R@10</th><th>MRR</th></tr>
+      <tr><td>Cosine Baseline</td><td>0</td><td>0.3250</td><td>0.3444</td><td>0.3550</td><td>0.3675</td><td>0.3520</td><td>0.1356</td><td>0.5171</td></tr>
+      <tr><td>Autoencoder (dim=64)</td><td>22,614</td><td>0.2917</td><td>0.3333</td><td>0.3250</td><td>0.3100</td><td>0.3212</td><td>0.1141</td><td>0.4888</td></tr>
+      <tr><td>Siamese Net (dim=64)</td><td>15,744</td><td>0.4167</td><td>0.3778</td><td>0.3867</td><td>0.4025</td><td>0.3939</td><td>0.1452</td><td>0.5269</td></tr>
+      <tr class="highlight"><td>Triplet MLP (dim=64, Prod)</td><td>15,744</td><td>0.3833</td><td>0.4361</td><td>0.4150</td><td class="best">0.4292</td><td>0.4130</td><td class="best">0.1500</td><td>0.5617</td></tr>
+      <tr class="highlight best"><td>Attention-Triplet (dim=64)</td><td>56,368</td><td>0.4417</td><td>0.4472</td><td>0.4250</td><td>0.4100</td><td>0.4350</td><td>0.1464</td><td>0.5988</td></tr>
+    </table>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val">+19.7%</div><div class="lbl">Attention P@5 Gain</div><div class="delta">0.3550 -> 0.4250</div></div>
+      <div class="stat-box"><div class="val">+23.6%</div><div class="lbl">Attention NDCG@5</div><div class="delta">0.3520 -> 0.4350</div></div>
+      <div class="stat-box"><div class="val">+15.8%</div><div class="lbl">Attention MRR</div><div class="delta">0.5171 -> 0.5988</div></div>
+      <div class="stat-box"><div class="val">3.6x</div><div class="lbl">MLP Efficiency</div><div class="delta">15.7K vs 56.4K params</div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" id="s5">
+    <div class="sec-label">Scientific Analysis</div>
+    <div class="slide-title">Key Experimental Takeaways from 5-Model Benchmark</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Why Supervised Metric Learning Matters</h3>
+        <p>The Autoencoder drops below raw cosine similarity (`P@5 = 0.3250` vs `0.3550`). Reconstruction preserves raw variance without separating `Placed` vs `Not Placed` outcomes. Triplet supervision is essential.</p>
+      </div>
+      <div class="card">
+        <h3>Triplet Beats Pairwise Siamese</h3>
+        <p>Both Triplet MLP (`0.4150`) and Attention-Triplet (`0.4250`) outperform Siamese (`0.3867`) on P@5, NDCG@5, and MRR by enforcing simultaneous relative ordering.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Deployment Choice: Triplet MLP vs. Attention-Triplet</h3>
+      <ul>
+        <li><strong>Attention-Triplet</strong> wins top-1/top-5 precision (`P@1=0.4417`, `MRR=0.5988`) via cross-feature self-attention.</li>
+        <li><strong>Triplet MLP</strong> wins broader top-10 coverage (`P@10=0.4292`, `Recall@10=0.1500`) with 3.6x fewer parameters (`15,744`), making it ideal for fast CPU serving.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide" id="s6">
+    <div class="sec-label">Role Diagnostics</div>
+    <div class="slide-title">Per-Role Precision@5 Analysis (All 7 Career Pathways)</div>
+    <table>
+      <tr><th>Target Role</th><th>Test Queries</th><th>Baseline P@5</th><th>Triplet MLP P@5</th><th>Triplet NDCG@5</th><th>Gain vs Baseline</th></tr>
+      <tr><td>Frontend</td><td>14</td><td>0.5857</td><td class="best">0.5857</td><td>0.5837</td><td>0.0%</td></tr>
+      <tr class="highlight best"><td>Backend</td><td>19</td><td>0.4105</td><td>0.5263</td><td>0.4856</td><td>+28.2%</td></tr>
+      <tr class="highlight best"><td>DevOps</td><td>14</td><td>0.4000</td><td>0.5000</td><td>0.4888</td><td>+25.0%</td></tr>
+      <tr><td>Data Science</td><td>12</td><td>0.5333</td><td>0.4833</td><td>0.5072</td><td>-9.4%</td></tr>
+      <tr class="highlight best"><td>Full Stack</td><td>22</td><td>0.4000</td><td>0.4636</td><td>0.4835</td><td>+15.9%</td></tr>
+      <tr class="highlight best"><td>Mobile</td><td>19</td><td>0.2947</td><td>0.4526</td><td>0.4525</td><td>+53.6%</td></tr>
+      <tr><td>Higher Studies</td><td>20</td><td>0.0100</td><td>0.0000</td><td>0.0000</td><td>Diagnostic finding</td></tr>
+    </table>
+    <div class="card" style="border-color:var(--warn);">
+      <strong>Diagnostic Insight:</strong> Standard IR relevance marks `outcome == "Placed"` as relevant. Because `Higher Studies` seniors achieve `outcome == "Higher Studies"` rather than `"Placed"`, almost zero `"Placed"` seniors exist in that class. Treating `"Higher Studies"` as positive resolves this cleanly.
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide" id="s7">
+    <div class="sec-label">Fairness Audit</div>
+    <div class="slide-title">Subgroup Fairness &amp; Parity Audit (CGPA &amp; Internship)</div>
+    <table>
+      <tr><th>Student Subgroup</th><th>Queries</th><th>Baseline P@5</th><th>Triplet MLP P@5</th><th>Relative Gain</th><th>Status</th></tr>
+      <tr class="highlight best"><td>CGPA &lt; 7.0</td><td>36</td><td>0.3778</td><td>0.4611</td><td>+22.0%</td><td>Positive parity</td></tr>
+      <tr><td>CGPA 7.0 - 8.5</td><td>56</td><td>0.3679</td><td class="best">0.3893</td><td>+5.8%</td><td>Positive parity</td></tr>
+      <tr class="highlight best"><td>CGPA &gt;= 8.5</td><td>28</td><td>0.3000</td><td>0.4071</td><td>+35.7%</td><td>Positive parity</td></tr>
+      <tr class="highlight best"><td>No Internship</td><td>54</td><td>0.2704</td><td>0.3481</td><td>+28.7%</td><td>Positive parity</td></tr>
+      <tr><td>Has Internship</td><td>66</td><td>0.4242</td><td class="best">0.4697</td><td>+10.7%</td><td>Positive parity</td></tr>
+    </table>
+    <div class="card" style="border-color:var(--good);">
+      <strong style="color:var(--good);">[FAIRNESS VERIFIED]</strong> Every CGPA band and internship slice gains precision over the cosine baseline — students without prior internships gain +28.7% matching precision.
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" id="s8">
+    <div class="sec-label">Scalability</div>
+    <div class="slide-title">FAISS Vector Search &amp; Latency Scaling (`src/faiss_index.py`)</div>
+    <table>
+      <tr><th>Corpus Size (dim=64)</th><th>NumPy Cosine (ms)</th><th>FAISS IndexFlatIP (ms)</th><th>FAISS IndexIVFFlat (ms)</th><th>FlatIP Speedup</th><th>Top-1 Parity</th></tr>
+      <tr><td>800 profiles</td><td>0.0496</td><td class="best">0.0181</td><td>0.0146</td><td>2.74x</td><td>100.0%</td></tr>
+      <tr><td>5,000 profiles</td><td>0.1727</td><td class="best">0.0351</td><td>0.0203</td><td>4.92x</td><td>100.0%</td></tr>
+      <tr><td>20,000 profiles</td><td>0.6346</td><td class="best">0.1152</td><td>0.0509</td><td>5.51x</td><td>100.0%</td></tr>
+      <tr class="highlight best"><td>50,000 profiles</td><td>1.3514</td><td>0.3648</td><td>0.0929</td><td>3.70x / 14.5x</td><td>100.0%</td></tr>
+    </table>
+    <div class="card">
+      <ul>
+        <li><strong>Exact Mathematical Equivalence:</strong> `IndexFlatIP` on L2-normalized vectors produces <strong>100.0% identical rankings</strong> to cosine similarity.</li>
+        <li><strong>Sub-Millisecond Scaling:</strong> Even at 50,000 student profiles, `IndexFlatIP` answers in <strong>0.36 ms</strong> and `IndexIVFFlat` in <strong>0.09 ms</strong>.</li>
+        <li><strong>Live Hot-Indexing:</strong> Admin profile additions append directly to FAISS without server restart.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide" id="s9">
+    <div class="sec-label">Visual Evidence</div>
+    <div class="slide-title">Generated Publication Charts (`results/*.png`)</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Extended Comparison &amp; Role Breakdown</h3>
+        <ul>
+          <li><code>results/extended_comparison_chart.png</code> -- 5-architecture bar plot (P@5, NDCG@5, MRR)</li>
+          <li><code>results/role_breakdown_chart.png</code> -- Baseline vs Triplet P@5 across 7 roles</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Embedding Space &amp; Latency</h3>
+        <ul>
+          <li><code>results/tsne_dim64_r4.png</code> -- 800-profile t-SNE projection under production `dim=64` embeddings</li>
+          <li><code>results/latency_chart.png</code> -- NumPy vs FAISS FlatIP vs IVFFlat scaling up to 50K</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <strong>All JSON &amp; Model Checkpoints Persisted:</strong> `best_model_dim64.pth`, `attention_triplet_dim64.pth`, `extended_results.json`, `latency_benchmark.json`, `statistical_tests.json`, `ablation_results.json`.
+    </div>
+  </div>
+
+  <!-- SLIDE 10 -->
+  <div class="slide" id="s10">
+    <div class="sec-label">Full-Stack System</div>
+    <div class="slide-title">100% System Architecture (React + FastAPI + FAISS + SQLite)</div>
+    <div class="pipeline">
+      <div class="pipe-step"><div class="ps-title">6-Tab React SPA</div><div class="ps-sub">frontend/index.html</div></div>
+      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-step"><div class="ps-title">FastAPI + JWT</div><div class="ps-sub">backend/main.py + auth.py</div></div>
+      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-step"><div class="ps-title">SQLite (800+)</div><div class="ps-sub">Auto-seeded DB</div></div>
+      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-step"><div class="ps-title">PyTorch Encoder</div><div class="ps-sub">22 -> 64 unit norm</div></div>
+      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-step"><div class="ps-title">FAISS IndexFlatIP</div><div class="ps-sub">Sub-ms top-5 search</div></div>
+    </div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Public &amp; Analytics Endpoints</h3>
+        <div class="code-block">GET  /health, /api/roles, /api/stats
+GET  /api/metrics, /api/analytics
+POST /api/profiles/submit   (returns matches + ms + FAISS flag)
+GET  /api/profiles/all | /{id} | /recommendations/{id}</div>
+      </div>
+      <div class="card">
+        <h3>Protected Admin Endpoints</h3>
+        <div class="code-block">POST /api/admin/login       (HMAC-SHA256 JWT token)
+POST /api/admin/profiles    (Bearer auth + live FAISS add)
+DELETE /api/profiles/{id}   (profile removal)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 -->
+  <div class="slide" id="s11">
+    <div class="sec-label">Security &amp; DB</div>
+    <div class="slide-title">SQLite Auto-Seeding &amp; HMAC-JWT Authentication</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Automatic 800-Profile DB Seeding</h3>
+        <ul>
+          <li>On FastAPI startup, `_seed_seniors_if_empty()` populates `backend/career_match.db` from `data/student_profiles.csv`.</li>
+          <li>Idempotent check: skips if seniors are already stored.</li>
+          <li>Admin directory &amp; `/api/stats` immediately display all 800+ profiles.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>HMAC-SHA256 JWT Auth (`backend/auth.py`)</h3>
+        <ul>
+          <li>Issues signed 8-hour Bearer tokens (`HS256`) with stdlib `hmac` + `hashlib` (no binary wheel breakages).</li>
+          <li>Protects `POST /api/admin/profiles` against unauthenticated callers (`HTTP 401`).</li>
+          <li>New senior profiles are saved to SQLite and immediately indexed in `FaissProfileIndex`.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 -->
+  <div class="slide" id="s12">
+    <div class="sec-label">Portal UI</div>
+    <div class="slide-title">Complete 6-Tab React Web Portal (`frontend/index.html`)</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Student Flow</h3>
+        <ul>
+          <li><strong>Tab 1 - Home:</strong> Live backend + FAISS online indicator, 800 profiles, 64-dim stats.</li>
+          <li><strong>Tab 2 - Submit Profile:</strong> CGPA, backlogs, 9 tech skill toggles, DSA, internship, projects, role, prep duration.</li>
+          <li><strong>Tab 3 - Results:</strong> Top-5 senior similarity cards, inference time (`ms`), missing skills, roadmap.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Research &amp; Admin Tabs (New in R4)</h3>
+        <ul>
+          <li><strong>Tab 4 - Analytics:</strong> Live 5-architecture comparison, per-role table, fairness audit, and FAISS latency table from `/api/analytics`.</li>
+          <li><strong>Tab 5 - Admin:</strong> JWT login form, paginated 800-profile directory, and live add-senior-to-FAISS form.</li>
+          <li><strong>Tab 6 - About:</strong> Project architecture, Triplet formulation, links.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 -->
+  <div class="slide" id="s13">
+    <div class="sec-label">Verification</div>
+    <div class="slide-title">Docker Packaging &amp; Automated Pytest Suite</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Container Deployment</h3>
+        <div class="code-block">Dockerfile         -> Python 3.11 + PyTorch + FAISS + FastAPI
+docker-compose.yml -> Single-command startup on port 8000
+Command            -> docker compose up --build</div>
+      </div>
+      <div class="card">
+        <h3>Pytest Suite (`tests/test_end_to_end.py`)</h3>
+        <ul>
+          <li>`test_encoder_and_models` -- 22-dim output, 64-dim L2 unit norms across all 3 DL encoders</li>
+          <li>`test_faiss_exact_parity` -- Verifies 100% score &amp; rank match vs NumPy</li>
+          <li>`test_api_end_to_end` -- Exercises health, stats, analytics, submit, JWT 401/200, live FAISS add, and cleanup</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14 -->
+  <div class="slide" id="s14">
+    <div class="sec-label">Publication Status</div>
+    <div class="slide-title">Research Paper Status &amp; Review 4 Revisions</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Paper Status (`docs/07_Research_Paper.md` &amp; `09_Paper_Revision_Review4.md`)</h3>
+        <ul>
+          <li><strong>Manuscript:</strong> ~4,600 words, full IEEE format, 16 references.</li>
+          <li><strong>Status:</strong> <span class="pill pill-green">SUBMITTED / REVISION-READY</span></li>
+          <li><strong>New Tables Ready (R4 Addendum):</strong> 5-Architecture Comparison (Table IV), Per-Role Diagnostic (Table V), Fairness Audit (Table VI), FAISS Latency (Table VII).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Statistical Rigor Confirmed</h3>
+        <ul>
+          <li><strong>Precision@5:</strong> 0.4150 vs 0.3550 (95% CI [0.3667, 0.4633], <strong>p=0.044</strong>)</li>
+          <li><strong>NDCG@5:</strong> 0.4130 vs 0.3520 (95% CI [0.3644, 0.4637], <strong>p=0.040</strong>)</li>
+          <li><strong>Attention-Triplet Extension:</strong> P@5=0.4250 (+19.7%), NDCG@5=0.4350 (+23.6%), MRR=0.5988 (+15.8%)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15 -->
+  <div class="slide" id="s15">
+    <div class="sec-label">Live Demo</div>
+    <div class="slide-title">Live Demonstration Plan for Panel</div>
+    <div class="card">
+      <h3>Step-by-Step Verification Live in Session</h3>
+      <ol style="padding-left:20px;line-height:1.85;font-size:13.5px;">
+        <li>Run automated tests: <code>pytest -v tests/test_end_to_end.py</code></li>
+        <li>Start live FastAPI + FAISS backend: <code>uvicorn backend.main:app --port 8000</code></li>
+        <li>Open <code>frontend/index.html</code> -> verify green <strong>Backend Online (best_model_dim64.pth)</strong> badge.</li>
+        <li>Submit a junior student profile -> show real top-5 matches, sub-20ms inference time, missing skills, and roadmap.</li>
+        <li>Open <strong>Analytics</strong> tab -> walk through 5-model table, per-role breakdown, fairness parity, and FAISS scaling.</li>
+        <li>Open <strong>Admin</strong> tab -> log in (`admin`), browse seeded 800 profiles, add senior profile live into FAISS.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SLIDE 16 -->
+  <div class="slide" id="s16">
+    <div class="sec-label">Next Phase</div>
+    <div class="slide-title">Roadmap After Review 4 (Feb - Apr 2027)</div>
+    <table>
+      <tr><th>Milestone</th><th>Date</th><th>Deliverable</th></tr>
+      <tr><td>Review 5</td><td>03 Feb 2027</td><td>Complete 7-chapter Draft B.Tech Thesis Document + Submitted Paper Update</td></tr>
+      <tr><td>Final Review</td><td>07 Apr 2027</td><td>Corrected Final Thesis Document + Publication-Quality Figures + Final Slides</td></tr>
+      <tr><td>Documentation</td><td>12 Apr 2027</td><td>Final Bound Document Submission + Digital Repository</td></tr>
+      <tr><td>Viva Voce</td><td>19-24 Apr 2027</td><td>Final Oral Defense &amp; Live System Demo -> UG Project Completion</td></tr>
+    </table>
+    <div class="card">
+      With 100% of software and ML implementation finished in Review 4, the remaining schedule focuses exclusively on thesis writing, corrections, and final Viva defense.
+    </div>
+  </div>
+
+  <!-- SLIDE 17 -->
+  <div class="slide" id="s17">
+    <div class="sec-label">Checklist</div>
+    <div class="slide-title">Review 4 Completion Checklist (100% Verified)</div>
+    <div class="card-row">
+      <div class="card">
+        <h3>Deep Learning &amp; Experiments</h3>
+        <ul>
+          <li>[OK] 800-profile dataset (560 / 120 / 120)</li>
+          <li>[OK] 5 architectures benchmarked (Cosine, AE, Siamese, Triplet MLP, Attention-Triplet)</li>
+          <li>[OK] Per-role &amp; CGPA/internship fairness audit</li>
+          <li>[OK] Bootstrap CI + permutation significance tests</li>
+          <li>[OK] FAISS IndexFlatIP &amp; IVFFlat latency scaling</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Production System &amp; Docs</h3>
+        <ul>
+          <li>[OK] FastAPI + SQLite auto-seeded (800+ rows)</li>
+          <li>[OK] HMAC-JWT Admin auth + live FAISS hot-add</li>
+          <li>[OK] Complete 6-tab React SPA</li>
+          <li>[OK] Dockerfile + docker-compose + Pytest suite</li>
+          <li>[OK] Paper status + Review 4 Methodology &amp; Slides</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 18 -->
+  <div class="slide" id="s18">
+    <div class="sec-label">Summary</div>
+    <div class="slide-title">Thank You -- DeepCareerMatch Review 4 Complete</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val">5</div><div class="lbl">Models Compared</div><div class="delta">Attention-Triplet &amp; MLP lead</div></div>
+      <div class="stat-box"><div class="val">0.4250</div><div class="lbl">Best R4 P@5</div><div class="delta">+19.7% vs Baseline</div></div>
+      <div class="stat-box"><div class="val">0.018ms</div><div class="lbl">FAISS 800p Latency</div><div class="delta">0.36ms at 50K profiles</div></div>
+      <div class="stat-box"><div class="val">100%</div><div class="lbl">System Implemented</div><div class="delta">UI + API + DB + Docker</div></div>
+    </div>
+    <div class="card" style="border-color:var(--accent);text-align:center;padding:20px;">
+      <div style="font-size:22px;font-weight:800;color:var(--accent2);margin-bottom:8px;">Questions &amp; Live Demo Ready</div>
+      <div style="font-size:13.5px;color:var(--muted);">DeepCareerMatch | B.Tech Final Year Project | Aditya University -- CSE | Review 4 (18 Jan 2027)</div>
+    </div>
+  </div>
+
+</div>
+
+<div id="footer">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">&lt; Prev</button>
+  <span id="counter">1 / 18</span>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next &gt;</button>
+</div>
+
+<script>
+  var current = 0;
+  var total = 18;
+  var slides = document.querySelectorAll('.slide');
+  var startX = 0;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('progress-fill').style.width = ((current + 1) / total * 100) + '%';
+    document.getElementById('prevBtn').disabled = (current === 0);
+    document.getElementById('nextBtn').disabled = (current === total - 1);
+    slides[current].scrollTop = 0;
+  }
+
+  function changeSlide(dir) {
+    var next = current + dir;
+    if (next >= 0 && next < total) showSlide(next);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+    if (e.key === 'Home') showSlide(0);
+    if (e.key === 'End') showSlide(total - 1);
+  });
+
+  document.getElementById('slides-wrap').addEventListener('touchstart', function(e) {
+    startX = e.touches[0].clientX;
+  }, {passive: true});
+
+  document.getElementById('slides-wrap').addEventListener('touchend', function(e) {
+    var diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+  }, {passive: true});
+
+  showSlide(0);
+</script>
+</body>
+</html>

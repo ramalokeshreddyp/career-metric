@@ -11,6 +11,7 @@ Responsibilities:
 
 import os
 import sys
+import time
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -29,12 +30,13 @@ _SRC_DIR = os.path.join(_PROJECT_ROOT, "src")
 _MODELS_DIR = os.path.join(_PROJECT_ROOT, "models")
 _DATA_DIR = os.path.join(_PROJECT_ROOT, "data")
 
-# Add src/ to sys.path so we can import model and preprocessing
+# Add src/ to sys.path so we can import model, preprocessing, and faiss_index
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from model import ProfileEncoder                          # noqa: E402
 from preprocessing import StudentProfileEncoder, TARGET_ROLES  # noqa: E402
+from faiss_index import FaissProfileIndex, FAISS_AVAILABLE  # noqa: E402
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 MODEL_DIM64_PATH = os.path.join(_MODELS_DIR, "best_model_dim64.pth")
@@ -170,6 +172,8 @@ class MLEngine:
         self._encoder: Optional[StudentProfileEncoder] = None
         self._train_df: Optional[pd.DataFrame] = None
         self._corpus_embeds: Optional[np.ndarray] = None
+        self._faiss_index: Optional[FaissProfileIndex] = None
+        self.faiss_enabled: bool = FAISS_AVAILABLE
         self.embedding_dim: int = 64
         self.model_path: str = MODEL_PATH
         self._loaded = False
@@ -228,15 +232,36 @@ class MLEngine:
         self._model.eval()
         self._model.to(DEVICE)
 
-        # Pre-compute corpus embeddings
+        # Pre-compute corpus embeddings & build FAISS index
         logger.info("MLEngine: pre-computing corpus embeddings ...")
         corpus_vecs = self._encoder.transform(self._train_df)
         with torch.no_grad():
             c_tensor = torch.tensor(corpus_vecs, dtype=torch.float32).to(DEVICE)
             self._corpus_embeds = self._model(c_tensor).cpu().numpy()
 
+        self._faiss_index = FaissProfileIndex(embedding_dim=self.embedding_dim)
+        self._faiss_index.build(self._corpus_embeds)
+        self.faiss_enabled = self._faiss_index.use_faiss
+
         self._loaded = True
-        logger.info("MLEngine: ready. Corpus size = %d", len(self._train_df))
+        logger.info(
+            "MLEngine: ready. Corpus size = %d | FAISS = %s",
+            len(self._train_df),
+            self.faiss_enabled,
+        )
+
+    def add_to_corpus(self, profile_dict: Dict[str, Any]) -> None:
+        """Encode a newly registered senior profile and append it to the live FAISS index."""
+        self._ensure_loaded()
+        row = {**_DEFAULTS, **profile_dict}
+        row_df = pd.DataFrame([row])
+        # Keep matching columns
+        row_df = row_df[self._train_df.columns]
+        emb = self.get_embedding(profile_dict)
+        self._train_df = pd.concat([self._train_df, row_df], ignore_index=True)
+        self._corpus_embeds = np.vstack([self._corpus_embeds, emb.reshape(1, -1)])
+        if self._faiss_index is not None:
+            self._faiss_index.add(emb)
 
     def _ensure_loaded(self) -> None:
         if not self._loaded:
@@ -287,6 +312,7 @@ class MLEngine:
             'recommended_path' - actionable advice string
             'similarity_scores'- list of floats
         """
+        t_start = time.perf_counter()
         self._ensure_loaded()
 
         row = {**_DEFAULTS, **profile_dict}
@@ -296,10 +322,15 @@ class MLEngine:
         # Query embedding
         q_emb = self.get_embedding(profile_dict)
 
-        # Similarity against corpus
-        sims = _cosine_similarity(q_emb, self._corpus_embeds)
-        top_idx = np.argsort(sims)[::-1][:top_k]
-        top_sims = sims[top_idx].tolist()
+        # Similarity search via FAISS IndexFlatIP (with automatic NumPy fallback)
+        if self._faiss_index is not None and self._faiss_index.size > 0:
+            top_sims_arr, top_idx = self._faiss_index.search(q_emb, top_k=top_k)
+            top_sims = top_sims_arr.tolist()
+        else:
+            sims = _cosine_similarity(q_emb, self._corpus_embeds)
+            top_idx = np.argsort(sims)[::-1][:top_k]
+            top_sims = sims[top_idx].tolist()
+
         top_df = self._train_df.iloc[top_idx].copy().reset_index(drop=True)
 
         # Build matches list
@@ -318,12 +349,15 @@ class MLEngine:
 
         missing_skills = _detect_missing_skills(junior_row, top_df)
         recommended_path = _build_recommended_path(junior_row, top_df, missing_skills)
+        latency_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
 
         return {
             "top_matches":       top_matches,
             "missing_skills":    missing_skills,
             "recommended_path":  recommended_path,
             "similarity_scores": top_sims,
+            "inference_time_ms": latency_ms,
+            "search_backend":    "FAISS IndexFlatIP" if self.faiss_enabled else "NumPy Cosine",
         }
 
 

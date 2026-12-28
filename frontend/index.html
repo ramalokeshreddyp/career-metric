@@ -515,14 +515,14 @@ function Toast({ msg, type, onClose }) {
 // ─── NavBar Component ─────────────────────────────────────────────────────────
 
 function NavBar({ activeTab, setActiveTab }) {
-  const tabs = ["Home","Submit Profile","Results","About"];
+  const tabs = ["Home","Submit Profile","Results","Analytics","Admin","About"];
   return (
     <nav className="navbar">
       <div className="nav-brand">
         <div className="nav-logo">D</div>
         Deep<span className="dot">Career</span>Match
       </div>
-      <div className="nav-tabs">
+      <div className="nav-tabs" style={{flexWrap:"wrap"}}>
         {tabs.map(t => (
           <button
             key={t}
@@ -849,7 +849,12 @@ function ResultsTab({ profile, results, setActiveTab, demoMode }) {
       {/* Header */}
       <div className="results-header">
         <h2>🎯 Match Results</h2>
-        <p>Top senior profiles most similar to <strong>{profile?.name || "your"}</strong> profile.</p>
+        <p>
+          Top senior profiles most similar to <strong>{profile?.name || "your"}</strong> profile
+          {results.inference_time_ms != null && (
+            <> &nbsp;|&nbsp; ⚡ <strong>{results.inference_time_ms} ms</strong> ({results.search_backend || "FAISS IndexFlatIP"})</>
+          )}
+        </p>
       </div>
 
       {/* Profile Summary */}
@@ -934,6 +939,340 @@ function ResultsTab({ profile, results, setActiveTab, demoMode }) {
       <button className="btn-secondary" onClick={() => setActiveTab("Submit Profile")}>
         ← Submit Another Profile
       </button>
+    </div>
+  );
+}
+
+// ─── Analytics Tab (Review 4) ────────────────────────────────────────────────
+
+const FALLBACK_ANALYTICS = {
+  extended: {
+    model_comparison: [
+      { model: "Cosine Baseline", params: 0, "Precision@1": 0.3250, "Precision@5": 0.3550, "NDCG@5": 0.3520, "Recall@10": 0.1356, "MRR": 0.5171 },
+      { model: "Autoencoder (dim=64)", params: 22614, "Precision@1": 0.2917, "Precision@5": 0.3250, "NDCG@5": 0.3212, "Recall@10": 0.1141, "MRR": 0.4888 },
+      { model: "Siamese Net (dim=64)", params: 15744, "Precision@1": 0.4167, "Precision@5": 0.3867, "NDCG@5": 0.3939, "Recall@10": 0.1452, "MRR": 0.5269 },
+      { model: "Triplet MLP (dim=64, Prod)", params: 15744, "Precision@1": 0.3833, "Precision@5": 0.4150, "NDCG@5": 0.4130, "Recall@10": 0.1500, "MRR": 0.5617 },
+      { model: "Attention-Triplet (dim=64)", params: 56368, "Precision@1": 0.4417, "Precision@5": 0.4250, "NDCG@5": 0.4350, "Recall@10": 0.1464, "MRR": 0.5988 },
+    ],
+    role_breakdown: [
+      { role: "Frontend", count: 14, baseline_p5: 0.5857, triplet_p5: 0.5857, triplet_ndcg5: 0.5837 },
+      { role: "Backend", count: 19, baseline_p5: 0.4105, triplet_p5: 0.5263, triplet_ndcg5: 0.4856 },
+      { role: "DevOps", count: 14, baseline_p5: 0.4000, triplet_p5: 0.5000, triplet_ndcg5: 0.4888 },
+      { role: "Data Science", count: 12, baseline_p5: 0.5333, triplet_p5: 0.4833, triplet_ndcg5: 0.5072 },
+      { role: "Full Stack", count: 22, baseline_p5: 0.4000, triplet_p5: 0.4636, triplet_ndcg5: 0.4835 },
+      { role: "Mobile", count: 19, baseline_p5: 0.2947, triplet_p5: 0.4526, triplet_ndcg5: 0.4525 },
+      { role: "Higher Studies", count: 20, baseline_p5: 0.0100, triplet_p5: 0.0000, triplet_ndcg5: 0.0000 },
+    ],
+    fairness_audit: {
+      by_cgpa_band: [
+        { subgroup: "CGPA <7.0", count: 36, baseline_p5: 0.3778, triplet_p5: 0.4611 },
+        { subgroup: "CGPA 7.0-8.5", count: 56, baseline_p5: 0.3679, triplet_p5: 0.3893 },
+        { subgroup: "CGPA >=8.5", count: 28, baseline_p5: 0.3000, triplet_p5: 0.4071 },
+      ],
+      by_internship: [
+        { subgroup: "No Internship", count: 54, baseline_p5: 0.2704, triplet_p5: 0.3481 },
+        { subgroup: "Has Internship", count: 66, baseline_p5: 0.4242, triplet_p5: 0.4697 },
+      ],
+    },
+  },
+  latency: [
+    { corpus_size: 800, numpy_ms: 0.0496, faiss_flat_ms: 0.0181, faiss_ivf_ms: 0.0146, flat_speedup: 2.74, exact_top1_parity_pct: 100.0 },
+    { corpus_size: 5000, numpy_ms: 0.1727, faiss_flat_ms: 0.0351, faiss_ivf_ms: 0.0203, flat_speedup: 4.92, exact_top1_parity_pct: 100.0 },
+    { corpus_size: 20000, numpy_ms: 0.6346, faiss_flat_ms: 0.1152, faiss_ivf_ms: 0.0509, flat_speedup: 5.51, exact_top1_parity_pct: 100.0 },
+    { corpus_size: 50000, numpy_ms: 1.3514, faiss_flat_ms: 0.3648, faiss_ivf_ms: 0.0929, flat_speedup: 3.70, exact_top1_parity_pct: 100.0 },
+  ],
+};
+
+function AnalyticsTab({ backendInfo }) {
+  const [data, setData] = useState(FALLBACK_ANALYTICS);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/analytics`, { signal: AbortSignal.timeout(3000) })
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        if (res && res.extended && res.latency) {
+          setData(res);
+          setLive(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const models = data?.extended?.model_comparison || FALLBACK_ANALYTICS.extended.model_comparison;
+  const roles = data?.extended?.role_breakdown || FALLBACK_ANALYTICS.extended.role_breakdown;
+  const fairness = [
+    ...(data?.extended?.fairness_audit?.by_cgpa_band || []),
+    ...(data?.extended?.fairness_audit?.by_internship || []),
+  ];
+  const latency = data?.latency || FALLBACK_ANALYTICS.latency;
+
+  return (
+    <div>
+      <h2 className="page-title">Extended Research Analytics (Review 4)</h2>
+      <p className="page-sub">
+        5-Architecture Benchmark, Per-Role Analysis, Fairness Audit &amp; FAISS Scaling &nbsp;|&nbsp;
+        <span style={{color: live ? "var(--success)" : "var(--warning)", fontWeight:600}}>
+          {live ? "Live from /api/analytics" : "Cached Verified Metrics"}
+        </span>
+      </p>
+
+      <div className="about-card" style={{marginBottom:"1.5rem"}}>
+        <h3>1. 5-Architecture Comparison (800 Profiles, 120 Held-Out Test Queries)</h3>
+        <table className="results-table">
+          <thead>
+            <tr><th>Architecture</th><th>Params</th><th>P@1</th><th>P@5</th><th>NDCG@5</th><th>Recall@10</th><th>MRR</th></tr>
+          </thead>
+          <tbody>
+            {models.map(m => (
+              <tr key={m.model}>
+                <td><strong>{m.model}</strong></td>
+                <td>{(m.params || 0).toLocaleString()}</td>
+                <td>{m["Precision@1"]?.toFixed(4)}</td>
+                <td className={m["Precision@5"] >= 0.41 ? "better" : ""}>{m["Precision@5"]?.toFixed(4)}</td>
+                <td className={m["NDCG@5"] >= 0.41 ? "better" : ""}>{m["NDCG@5"]?.toFixed(4)}</td>
+                <td>{m["Recall@10"]?.toFixed(4)}</td>
+                <td className={m["MRR"] >= 0.56 ? "better" : ""}>{m["MRR"]?.toFixed(4)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="about-grid" style={{marginBottom:"1.5rem"}}>
+        <div className="about-card">
+          <h3>2. Per-Role Precision@5 Breakdown</h3>
+          <table className="results-table">
+            <thead><tr><th>Role (n)</th><th>Baseline</th><th>Triplet</th><th>NDCG@5</th></tr></thead>
+            <tbody>
+              {roles.map(r => (
+                <tr key={r.role}>
+                  <td>{r.role} ({r.count})</td>
+                  <td>{r.baseline_p5?.toFixed(4)}</td>
+                  <td className={r.triplet_p5 >= r.baseline_p5 ? "better" : ""}>{r.triplet_p5?.toFixed(4)}</td>
+                  <td>{r.triplet_ndcg5?.toFixed(4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p style={{marginTop:"0.5rem",fontSize:"0.78rem"}}>
+            Note: Higher Studies shows 0.00 because standard IR ground truth marks outcome="Placed" as relevant, whereas Higher Studies seniors target academic admission.
+          </p>
+        </div>
+
+        <div className="about-card">
+          <h3>3. Subgroup Fairness &amp; FAISS Latency</h3>
+          <table className="results-table" style={{marginBottom:"1rem"}}>
+            <thead><tr><th>Subgroup (n)</th><th>Base P@5</th><th>Triplet P@5</th></tr></thead>
+            <tbody>
+              {fairness.map(f => (
+                <tr key={f.subgroup}>
+                  <td>{f.subgroup} ({f.count})</td>
+                  <td>{f.baseline_p5?.toFixed(4)}</td>
+                  <td className="better">{f.triplet_p5?.toFixed(4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h3 style={{marginTop:"1rem"}}>4. FAISS Index Scaling (dim=64)</h3>
+          <table className="results-table">
+            <thead><tr><th>Corpus</th><th>NumPy (ms)</th><th>FAISS FlatIP</th><th>IVFFlat</th></tr></thead>
+            <tbody>
+              {latency.map(l => (
+                <tr key={l.corpus_size}>
+                  <td>{l.corpus_size.toLocaleString()}</td>
+                  <td>{l.numpy_ms?.toFixed(4)}</td>
+                  <td className="better">{l.faiss_flat_ms?.toFixed(4)} ms</td>
+                  <td className="better">{l.faiss_ivf_ms?.toFixed(4)} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Admin Tab (Review 4) ────────────────────────────────────────────────────
+
+function AdminTab() {
+  const [token, setToken] = useState("");
+  const [username, setUsername] = useState("admin");
+  const [password, setPassword] = useState("aditya@2027");
+  const [profiles, setProfiles] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [stats, setStats] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [newSr, setNewSr] = useState({ student_id: "", name: "", cgpa: 8.5, target_role: "Backend", outcome: "Placed" });
+
+  const loadDirectory = useCallback(async (pg = 1) => {
+    try {
+      const [pRes, sRes] = await Promise.all([
+        fetch(`${API_BASE}/api/profiles/all?page=${pg}&limit=10`, { signal: AbortSignal.timeout(4000) }),
+        fetch(`${API_BASE}/api/stats`, { signal: AbortSignal.timeout(4000) }),
+      ]);
+      if (pRes.ok) {
+        const pd = await pRes.json();
+        setProfiles(pd.profiles || []);
+        setTotal(pd.total || 0);
+      }
+      if (sRes.ok) setStats(await sRes.json());
+    } catch (_) {}
+  }, []);
+
+  useEffect(() => { loadDirectory(page); }, [page, loadDirectory]);
+
+  const handleLogin = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!res.ok) throw new Error("Invalid credentials");
+      const d = await res.json();
+      setToken(d.access_token);
+      setToast({ msg: "Admin JWT authenticated.", type: "success" });
+    } catch (e) {
+      setToast({ msg: `Login failed: ${e.message}`, type: "error" });
+    }
+  };
+
+  const handleAddSenior = async () => {
+    if (!newSr.student_id.trim() || !newSr.name.trim()) {
+      setToast({ msg: "Enter senior Student ID and Name.", type: "error" });
+      return;
+    }
+    try {
+      const payload = {
+        name: newSr.name.trim(),
+        student_id: newSr.student_id.trim(),
+        cgpa: parseFloat(newSr.cgpa),
+        backlogs: 0,
+        internship: true,
+        num_projects: 3,
+        dsa_rating: 2,
+        python_skill: true,
+        java_skill: newSr.target_role === "Backend",
+        javascript_skill: newSr.target_role === "Frontend" || newSr.target_role === "Full Stack",
+        react_skill: newSr.target_role === "Frontend",
+        nodejs_skill: false,
+        sql_skill: true,
+        mongodb_skill: false,
+        cloud_skill: newSr.target_role === "DevOps",
+        ml_skill: newSr.target_role === "Data Science",
+        num_certifications: 2,
+        target_role: newSr.target_role,
+        prep_duration_months: 6,
+        is_senior: true,
+        outcome: newSr.outcome,
+      };
+      const res = await fetch(`${API_BASE}/api/admin/profiles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+      setToast({ msg: `Senior ${newSr.student_id} added & indexed in FAISS.`, type: "success" });
+      setNewSr({ ...newSr, student_id: "", name: "" });
+      loadDirectory(page);
+    } catch (e) {
+      setToast({ msg: `Add failed: ${e.message}`, type: "error" });
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="page-title">Admin Dashboard &amp; Corpus Directory</h2>
+      <p className="page-sub">Manage SQLite profiles and hot-index verified seniors into FAISS.</p>
+
+      {stats && (
+        <div className="stats-bar" style={{marginBottom:"1.5rem"}}>
+          <div className="stat-item"><span className="stat-value">{stats.total_profiles}</span><span className="stat-label">Total DB Rows</span></div>
+          <div className="stat-item"><span className="stat-value">{stats.total_seniors}</span><span className="stat-label">Seniors</span></div>
+          <div className="stat-item"><span className="stat-value">{stats.total_juniors}</span><span className="stat-label">Juniors</span></div>
+          <div className="stat-item"><span className="stat-value">{stats.placed_count}</span><span className="stat-label">Placed</span></div>
+        </div>
+      )}
+
+      <div className="about-card" style={{marginBottom:"1.5rem"}}>
+        <h3>Admin Authentication (HMAC-SHA256 JWT)</h3>
+        {!token ? (
+          <div className="form-grid" style={{alignItems:"end"}}>
+            <div className="form-group">
+              <label>Username (default: admin)</label>
+              <input value={username} onChange={e => setUsername(e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label>Password (demo: aditya@2027)</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
+            </div>
+            <button className="btn-primary" style={{marginTop:0}} onClick={handleLogin}>Login as Admin</button>
+          </div>
+        ) : (
+          <div>
+            <p style={{color:"var(--success)",fontWeight:600,marginBottom:"1rem"}}>Authenticated as Admin — Add Senior Profile directly to SQLite &amp; FAISS:</p>
+            <div className="form-grid">
+              <div className="form-group"><label>Senior ID</label><input placeholder="e.g. S0901" value={newSr.student_id} onChange={e => setNewSr({...newSr, student_id: e.target.value})} /></div>
+              <div className="form-group"><label>Name</label><input placeholder="e.g. Ananya R" value={newSr.name} onChange={e => setNewSr({...newSr, name: e.target.value})} /></div>
+              <div className="form-group"><label>CGPA</label><input type="number" step="0.1" min="5" max="10" value={newSr.cgpa} onChange={e => setNewSr({...newSr, cgpa: e.target.value})} /></div>
+              <div className="form-group">
+                <label>Role</label>
+                <select value={newSr.target_role} onChange={e => setNewSr({...newSr, target_role: e.target.value})}>
+                  {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Outcome</label>
+                <select value={newSr.outcome} onChange={e => setNewSr({...newSr, outcome: e.target.value})}>
+                  <option value="Placed">Placed</option>
+                  <option value="Higher Studies">Higher Studies</option>
+                  <option value="Not Placed">Not Placed</option>
+                </select>
+              </div>
+            </div>
+            <button className="btn-primary" onClick={handleAddSenior}>Add &amp; Index Senior Profile</button>
+          </div>
+        )}
+      </div>
+
+      <div className="about-card">
+        <h3>Stored Profiles Directory (Page {page} &middot; Total: {total})</h3>
+        {profiles.length === 0 ? (
+          <p>Start the FastAPI backend on port 8000 to browse the 800+ SQLite profile directory.</p>
+        ) : (
+          <>
+            <table className="results-table">
+              <thead><tr><th>ID</th><th>Student ID</th><th>Name</th><th>Role</th><th>CGPA</th><th>Type</th><th>Outcome</th></tr></thead>
+              <tbody>
+                {profiles.map(p => (
+                  <tr key={p.id}>
+                    <td>{p.id}</td>
+                    <td><strong>{p.student_id}</strong></td>
+                    <td>{p.name}</td>
+                    <td>{p.target_role}</td>
+                    <td>{p.cgpa?.toFixed(2)}</td>
+                    <td>{p.is_senior ? "Senior" : "Junior"}</td>
+                    <td>{p.outcome || "Pending"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div style={{display:"flex",gap:"10px",marginTop:"1rem"}}>
+              <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Prev</button>
+              <button className="btn-secondary" disabled={page * 10 >= total} onClick={() => setPage(p => p + 1)}>Next</button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {toast && <Toast msg={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 }
@@ -1093,6 +1432,8 @@ function App() {
       case "Home":           return <HomeTab setActiveTab={setActiveTab} backendInfo={backendInfo} />;
       case "Submit Profile": return <SubmitTab onResults={handleResults} />;
       case "Results":        return <ResultsTab profile={profile} results={results} setActiveTab={setActiveTab} demoMode={demoMode} />;
+      case "Analytics":      return <AnalyticsTab backendInfo={backendInfo} />;
+      case "Admin":          return <AdminTab />;
       case "About":          return <AboutTab />;
       default:               return null;
     }

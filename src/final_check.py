@@ -30,13 +30,19 @@ expected = [
     ('src/evaluate_dim64.py',         'Eval 3-way comparison'),
     ('src/statistical_tests.py',      'Bootstrap CI + permutation'),
     ('src/fix_dsa.py',                'DSA dtype fix utility'),
+    ('src/faiss_index.py',            'FAISS index + latency benchmark'),
+    ('src/extended_experiments.py',   '5-arch + fairness experiments'),
     # backend
-    ('backend/main.py',               'FastAPI backend (7 endpoints)'),
+    ('backend/main.py',               'FastAPI backend'),
+    ('backend/auth.py',               'HMAC-JWT admin auth'),
     ('backend/database.py',           'SQLite + SQLAlchemy'),
     ('backend/schemas.py',            'Pydantic schemas'),
-    ('backend/ml_engine.py',          'PyTorch model wrapper'),
-    # frontend
-    ('frontend/index.html',           'React CDN SPA (4 tabs)'),
+    ('backend/ml_engine.py',          'PyTorch + FAISS wrapper'),
+    # frontend & tests & docker
+    ('frontend/index.html',           'React CDN SPA (6 tabs)'),
+    ('tests/test_end_to_end.py',      'Automated pytest suite'),
+    ('Dockerfile',                    'Docker image'),
+    ('docker-compose.yml',            'Docker Compose config'),
     # docs
     ('docs/01_Title_Review.md',       'Title Review doc'),
     ('docs/02_Literature_Review.md',  'Literature Review (14 papers)'),
@@ -44,9 +50,12 @@ expected = [
     ('docs/04_Review1_Presentation.html', 'Slides R1 (12 slides)'),
     ('docs/05_Methodology_Review2.md','Methodology R2 (4055 words)'),
     ('docs/06_Review2_Presentation.html', 'Slides R2 (14 slides)'),
-    ('docs/07_Research_Paper.md',     'IEEE Paper (4593 words)'),
+    ('docs/07_Research_Paper.md',     'IEEE Paper (R3)'),
     ('docs/07_Review3_Presentation.html', 'Slides R3 (16 slides)'),
-    ('docs/08_Methodology_Review3.md','Methodology R3 (2500+ words)'),
+    ('docs/08_Methodology_Review3.md','Methodology R3'),
+    ('docs/09_Paper_Revision_Review4.md', 'Paper status & R4 addendum'),
+    ('docs/10_Methodology_Review4.md','Methodology R4 (100% impl)'),
+    ('docs/11_Review4_Presentation.html', 'Slides R4 (18 slides)'),
     # root
     ('PROJECT_PLAN.md',               'Master project plan'),
     ('PROGRESS.md',                   'Progress log (all stages)'),
@@ -80,7 +89,8 @@ for split in ['train', 'val', 'test']:
 print('\n  MODELS')
 for m, label in [
     ('models/best_model.pth',      'R1 dim=32 epoch97 val=0.0615'),
-    ('models/best_model_dim64.pth','R3 dim=64 epoch129 val=0.0987'),
+    ('models/best_model_dim64.pth','R3/R4 dim=64 epoch129 val=0.0987'),
+    ('models/attention_triplet_dim64.pth', 'R4 Attention-Triplet dim=64'),
 ]:
     s = os.path.getsize(m) if os.path.exists(m) else -1
     status = f'{s} bytes' if s >= 0 else '*** MISSING ***'
@@ -94,6 +104,12 @@ result_files = [
     'results/ablation_results.json',
     'results/statistical_tests.json',
     'results/loss_history_dim64.json',
+    'results/extended_results.json',
+    'results/latency_benchmark.json',
+    'results/extended_comparison_chart.png',
+    'results/role_breakdown_chart.png',
+    'results/latency_chart.png',
+    'results/tsne_dim64_r4.png',
 ]
 for r in result_files:
     s = os.path.getsize(r) if os.path.exists(r) else -1
@@ -143,7 +159,7 @@ print(SEP)
 print('  REVIEW 3 CHECK COMPLETE')
 issues = miss_count + (1 if len(df) < 800 else 0)
 if issues == 0:
-    print('  Result: ALL GOOD -- ready for 28 Dec 2026 review')
+    print('  Result: ALL GOOD -- ready for 18 Jan 2027 Review 4')
 else:
     print(f'  Result: {issues} issue(s) found -- see above')
 print(SEP)

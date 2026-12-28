@@ -1,0 +1,14 @@
+services:
+  deepcareermatch-api:
+    build: .
+    container_name: deepcareermatch-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DCM_ADMIN_USER=admin
+      - DCM_ADMIN_PASS=aditya@2027
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./results:/app/results
+    restart: unless-stopped

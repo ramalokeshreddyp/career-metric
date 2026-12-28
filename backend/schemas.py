@@ -95,6 +95,8 @@ class RecommendationResponse(BaseModel):
     top_matches: List[TopMatch]
     missing_skills: List[str]
     recommended_path: str
+    inference_time_ms: Optional[float] = None
+    search_backend: Optional[str] = None
 
 
 class ProfileSubmitResponse(BaseModel):
@@ -105,6 +107,22 @@ class ProfileSubmitResponse(BaseModel):
     matches: Optional[List[Dict[str, Any]]] = None
     missing_skills: List[str] = []
     recommended_path: str = ""
+    inference_time_ms: Optional[float] = None
+    search_backend: Optional[str] = None
+
+
+class AdminLoginRequest(BaseModel):
+    """Request body for POST /api/admin/login"""
+    username: str
+    password: str
+
+
+class AdminLoginResponse(BaseModel):
+    """Response body for POST /api/admin/login"""
+    access_token: str
+    token_type: str = "bearer"
+    username: str
+    expires_in: int
 
 
 class ProfileResponse(BaseModel):

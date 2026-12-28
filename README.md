@@ -4,7 +4,7 @@ A metric-learning career recommendation system that embeds engineering student p
 
 **Institution:** Aditya University, Department of Computer Science and Engineering  
 **Domain:** Artificial Intelligence & Deep Learning  
-**Status:** Complete through **Review 3 (28 Dec 2026)**
+**Status:** Complete through **Review 4 (18 Jan 2027) — 100% Implementation**
 
 ---
 
@@ -37,23 +37,29 @@ A metric-learning career recommendation system that embeds engineering student p
 │   ├── ablation_study.py            # Controlled ablation across dim, margin, arch
 │   ├── evaluate.py / evaluate_dim64.py  # P@K, R@K, NDCG@K, MRR
 │   ├── statistical_tests.py         # Bootstrap 95% CI & permutation tests
+│   ├── faiss_index.py               # FAISS IndexFlatIP / IVFFlat & latency benchmark
+│   ├── extended_experiments.py      # 5-arch benchmark, role breakdown, fairness audit
 │   ├── visualize.py                 # t-SNE & pairwise similarity plots
 │   ├── recommend.py                 # CLI recommendation & skill-gap engine
 │   ├── run_pipeline.py              # End-to-end ML pipeline runner
-│   └── final_check.py               # Review 3 verification check
+│   └── final_check.py               # Verification check
 ├── backend/
-│   ├── main.py                      # FastAPI server (9 REST routes)
+│   ├── main.py                      # FastAPI server (SQLite seeding, analytics, admin)
+│   ├── auth.py                      # HMAC-SHA256 JWT admin authentication
 │   ├── database.py                  # SQLAlchemy + SQLite (`career_match.db`)
 │   ├── schemas.py                   # Pydantic request/response models
-│   └── ml_engine.py                 # PyTorch inference & skill-gap wrapper
+│   └── ml_engine.py                 # PyTorch + FAISS inference wrapper
 ├── frontend/
-│   └── index.html                   # Standalone React 18 CDN SPA (zero build step)
+│   └── index.html                   # 6-tab React 18 CDN SPA (zero build step)
+├── tests/
+│   └── test_end_to_end.py           # Automated pytest end-to-end suite
+├── Dockerfile & docker-compose.yml  # Containerized one-command deployment
 ├── docs/
 │   ├── 01_Title_Review.md
 │   ├── 02_Literature_Review.md
-│   ├── 03_Methodology.md / 05_Methodology_Review2.md / 08_Methodology_Review3.md
-│   ├── 04_Review1_Presentation.html / 06_Review2_Presentation.html / 07_Review3_Presentation.html
-│   └── 07_Research_Paper.md         # Full IEEE research manuscript
+│   ├── 03_Methodology.md / 05_Methodology_Review2.md / 08_Methodology_Review3.md / 10_Methodology_Review4.md
+│   ├── 04_Review1_Presentation.html / 06_Review2_Presentation.html / 07_Review3_Presentation.html / 11_Review4_Presentation.html
+│   └── 07_Research_Paper.md & 09_Paper_Revision_Review4.md
 ├── PROJECT_PLAN.md
 ├── PROGRESS.md
 └── requirements.txt
